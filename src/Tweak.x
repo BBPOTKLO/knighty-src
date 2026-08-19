@@ -78,23 +78,25 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
     return rc;
 }
 
+%group KnightyHooks
+
 %hook NSFileManager
 
 - (BOOL)fileExistsAtPath:(NSString *)path {
-    if (!KnightyHideFS()) return %orig;
+    if (KnightyIsProtectedProcess() || !KnightyHideFS()) return %orig;
     if (path && KnightyShouldHidePath(path.UTF8String)) return NO;
     return %orig;
 }
 
 - (BOOL)fileExistsAtPath:(NSString *)path isDirectory:(BOOL *)isDirectory {
-    if (!KnightyHideFS()) return %orig;
+    if (KnightyIsProtectedProcess() || !KnightyHideFS()) return %orig;
     if (path && KnightyShouldHidePath(path.UTF8String)) return NO;
     return %orig;
 }
 
 - (NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)path error:(NSError **)error {
     NSArray<NSString *> *items = %orig;
-    if (!KnightyHideFS() || !items) return items;
+    if (KnightyIsProtectedProcess() || !KnightyHideFS() || !items) return items;
 
     NSMutableArray<NSString *> *filtered = [NSMutableArray arrayWithCapacity:items.count];
     for (NSString *item in items) {
@@ -110,7 +112,7 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 %hook UIApplication
 
 - (BOOL)canOpenURL:(NSURL *)url {
-    if (!KnightyHideURL()) return %orig;
+    if (KnightyIsProtectedProcess() || !KnightyHideURL()) return %orig;
     NSString *scheme = url.scheme;
     if (scheme.length && KnightyShouldHideURLScheme(scheme.UTF8String)) {
         return NO;
@@ -120,13 +122,14 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 
 %end
 
+%end
+
 %ctor {
     @autoreleasepool {
-        if (KnightyIsProtectedProcess()) {
-            KnightyPrefsSetAlwaysOff(true);
-            return;
-        }
+        if (KnightyIsProtectedProcess()) return;
+        KnightyPrefsSetAlwaysOff(false);
         KnightyPrefsStart();
+        %init(KnightyHooks);
         KnightyInstallFSHooks();
         KnightyInstallDyldHooks();
         KnightyInstallNetHooks();

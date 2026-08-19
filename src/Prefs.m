@@ -4,7 +4,7 @@
 #import <Foundation/Foundation.h>
 
 static NSDictionary *gPrefs;
-static BOOL gAlwaysOff;
+static BOOL gAlwaysOff = YES;
 
 static NSDictionary *KnightyReadPlist(void) {
     NSArray<NSString *> *paths = @[
