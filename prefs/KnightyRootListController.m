@@ -1,5 +1,6 @@
 #import <Preferences/PSListController.h>
 #import <Preferences/PSSpecifier.h>
+#import <UIKit/UIKit.h>
 #import <spawn.h>
 #import <string.h>
 #import <unistd.h>
@@ -13,9 +14,48 @@ extern char **environ;
 
 - (NSArray *)specifiers {
     if (!_specifiers) {
-        _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
+        @try {
+            _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
+        } @catch (NSException *ex) {
+            _specifiers = @[];
+        }
+        if (!_specifiers) _specifiers = @[];
     }
     return _specifiers;
+}
+
+- (void)openAppList {
+    Class cls = NSClassFromString(@"ATLApplicationListMultiSelectionController");
+    if (!cls) {
+        UIAlertController *alert = [UIAlertController
+            alertControllerWithTitle:@"AltList required"
+            message:@"Install AltList from opa334’s repo (https://opa334.github.io), then respring."
+            preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [self presentViewController:alert animated:YES completion:nil];
+        return;
+    }
+
+    PSSpecifier *spec = [PSSpecifier
+        preferenceSpecifierNamed:@"Enabled Applications"
+        target:self
+        set:NULL
+        get:NULL
+        detail:cls
+        cell:PSLinkListCell
+        edit:Nil];
+    [spec setProperty:@"com.rezi.knighty" forKey:@"defaults"];
+    [spec setProperty:@"enabledApplications" forKey:@"key"];
+    [spec setProperty:@"com.rezi.knighty/ReloadPrefs" forKey:@"PostNotification"];
+    [spec setProperty:@NO forKey:@"defaultApplicationSwitchValue"];
+    [spec setProperty:@YES forKey:@"useSearchBar"];
+    [spec setProperty:@YES forKey:@"showIdentifiersAsSubtitle"];
+    [spec setProperty:@YES forKey:@"includeIdentifiersInSearch"];
+    [spec setProperty:@[@{@"sectionType": @"User"}, @{@"sectionType": @"System"}] forKey:@"sections"];
+
+    PSListController *controller = [[cls alloc] init];
+    [controller setSpecifier:spec];
+    [self.navigationController pushViewController:controller animated:YES];
 }
 
 - (void)respring {

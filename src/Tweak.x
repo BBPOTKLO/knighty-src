@@ -20,7 +20,7 @@ static BOOL KnightyPathLooksProtected(const char *s) {
     static const char *needles[] = {
         "Sileo", "sileod", "Zebra", "Cydia", "Filza", "Dopamine",
         "TrollStore", "NewTerm", "installer", "dpkg", "apt-get",
-        "Preferences", "SpringBoard", "sshd", NULL
+        "Preferences", "Settings", "SpringBoard", "sshd", NULL
     };
     for (int i = 0; needles[i]; i++) {
         if (strcasestr(s, needles[i])) return YES;
@@ -37,6 +37,7 @@ static BOOL KnightyIsProtectedProcess(void) {
     }
 
     NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
+    if ([bid hasPrefix:@"com.apple."]) return YES;
     static NSSet<NSString *> *skip = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
