@@ -3,7 +3,7 @@
 # Install: copy .deb to device, dpkg -i
 
 TARGET := iphone:clang:latest:15.0
-ARCHS = arm64
+ARCHS = arm64 arm64e
 INSTALL_TARGET_PROCESSES = SpringBoard Preferences
 
 include $(THEOS)/makefiles/common.mk
