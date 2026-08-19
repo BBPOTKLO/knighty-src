@@ -32,7 +32,7 @@ static BOOL KnightyPathLooksProtected(const char *s) {
 static BOOL KnightyIsProtectedProcess(void) {
     if (KnightyPathLooksProtected(getprogname())) return YES;
 
-    if (_dyld_get_image_count() > 0) {
+    if (_dyld_image_count() > 0) {
         const char *image = _dyld_get_image_name(0);
         if (KnightyPathLooksProtected(image)) return YES;
     }
