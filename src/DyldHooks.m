@@ -1,3 +1,4 @@
+#import "Prefs.h"
 #import "Rules.h"
 
 #import <dlfcn.h>
@@ -12,7 +13,7 @@ static int (*orig_dladdr)(const void *, Dl_info *) = NULL;
 
 static const char *replaced__dyld_get_image_name(uint32_t image_index) {
     const char *name = orig__dyld_get_image_name(image_index);
-    if (name && KnightyShouldHideDylibPath(name)) {
+    if (name && KnightyHideDyld() && KnightyShouldHideDylibPath(name)) {
         return kKnightySafeDylibName;
     }
     return name;
@@ -20,7 +21,7 @@ static const char *replaced__dyld_get_image_name(uint32_t image_index) {
 
 static int replaced_dladdr(const void *addr, Dl_info *info) {
     int rc = orig_dladdr(addr, info);
-    if (rc != 0 && info && info->dli_fname && KnightyShouldHideDylibPath(info->dli_fname)) {
+    if (rc != 0 && info && info->dli_fname && KnightyHideDyld() && KnightyShouldHideDylibPath(info->dli_fname)) {
         info->dli_fname = kKnightySafeDylibName;
     }
     return rc;

@@ -12,7 +12,19 @@ https://bbpotklo.github.io/knighty/
 
 Then search **Knighty**, install, respring.
 
+Also add **opa334's repo** in Sileo if you don't have it (`https://opa334.github.io`) — Knighty needs **AltList** for the app picker.
+
 Keep Dopamine **Hide Jailbreak** off.
+
+## Settings
+
+After install, open the **Settings** app. **Knighty** is in the main list with your other tweaks (near the bottom).
+
+- **Enabled** — master switch
+- **All Applications** — on = every app (except Sileo/Filza/Settings). Off = only apps you pick
+- **Enabled Applications** — Crane-style list with a switch per app
+- Hook toggles for files, tweaks, URL schemes, Frida ports, debugger flag
+- **Respring** when you're done
 
 ## Choicy
 

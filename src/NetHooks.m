@@ -1,3 +1,5 @@
+#import "Prefs.h"
+
 #import <arpa/inet.h>
 #import <errno.h>
 #import <netinet/in.h>
@@ -19,8 +21,9 @@ static bool KnightyIsLoopbackPortScan(const struct sockaddr *addr, socklen_t add
 
 static int replaced_connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen) {
     /* Apps probe Frida / debug ports on localhost */
-    if (KnightyIsLoopbackPortScan(addr, addrlen, 27042) ||
-        KnightyIsLoopbackPortScan(addr, addrlen, 27043)) {
+    if (KnightyHidePorts() &&
+        (KnightyIsLoopbackPortScan(addr, addrlen, 27042) ||
+         KnightyIsLoopbackPortScan(addr, addrlen, 27043))) {
         errno = ECONNREFUSED;
         return -1;
     }

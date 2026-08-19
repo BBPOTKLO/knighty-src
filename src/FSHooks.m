@@ -1,3 +1,4 @@
+#import "Prefs.h"
 #import "Rules.h"
 
 #import <errno.h>
@@ -26,7 +27,7 @@ static ssize_t (*orig_readlink)(const char *, char *, size_t) = NULL;
 static char *(*orig_realpath)(const char *, char *) = NULL;
 
 static int replaced_stat(const char *path, struct stat *sb) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return -1;
     }
@@ -34,7 +35,7 @@ static int replaced_stat(const char *path, struct stat *sb) {
 }
 
 static int replaced_lstat(const char *path, struct stat *sb) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return -1;
     }
@@ -42,7 +43,7 @@ static int replaced_lstat(const char *path, struct stat *sb) {
 }
 
 static int replaced_fstatat(int dirfd, const char *path, struct stat *sb, int flags) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return -1;
     }
@@ -50,7 +51,7 @@ static int replaced_fstatat(int dirfd, const char *path, struct stat *sb, int fl
 }
 
 static int replaced_access(const char *path, int mode) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return -1;
     }
@@ -58,7 +59,7 @@ static int replaced_access(const char *path, int mode) {
 }
 
 static int replaced_faccessat(int dirfd, const char *path, int mode, int flags) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return -1;
     }
@@ -66,7 +67,7 @@ static int replaced_faccessat(int dirfd, const char *path, int mode, int flags) 
 }
 
 static int replaced_open(const char *path, int flags, ...) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return -1;
     }
@@ -84,7 +85,7 @@ static int replaced_open(const char *path, int flags, ...) {
 }
 
 static int replaced_openat(int dirfd, const char *path, int flags, ...) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return -1;
     }
@@ -102,7 +103,7 @@ static int replaced_openat(int dirfd, const char *path, int flags, ...) {
 }
 
 static FILE *replaced_fopen(const char *path, const char *mode) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return NULL;
     }
@@ -110,7 +111,7 @@ static FILE *replaced_fopen(const char *path, const char *mode) {
 }
 
 static ssize_t replaced_readlink(const char *path, char *buf, size_t bufsize) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return -1;
     }
@@ -118,7 +119,7 @@ static ssize_t replaced_readlink(const char *path, char *buf, size_t bufsize) {
     ssize_t n = orig_readlink(path, buf, bufsize);
     if (n > 0 && buf) {
         buf[n] = '\0';
-        if (KnightyShouldHidePath(buf)) {
+        if (KnightyHideFS() && KnightyShouldHidePath(buf)) {
             KnightyMarkMissing();
             return -1;
         }
@@ -127,13 +128,13 @@ static ssize_t replaced_readlink(const char *path, char *buf, size_t bufsize) {
 }
 
 static char *replaced_realpath(const char *path, char *resolved) {
-    if (KnightyShouldHidePath(path)) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
         KnightyMarkMissing();
         return NULL;
     }
 
     char *out = orig_realpath(path, resolved);
-    if (out && KnightyShouldHidePath(out)) {
+    if (out && KnightyHideFS() && KnightyShouldHidePath(out)) {
         KnightyMarkMissing();
         return NULL;
     }

@@ -45,6 +45,16 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
+          "title": "1.1.0",
+          "useBoldText": true
+        },
+        {
+          "class": "DepictionMarkdownView",
+          "markdown": "- Settings app pane (like Crane)\n- Per-app enable list via AltList\n- Toggles for filesystem, tweaks, URLs, Frida ports, debugger",
+          "useSpacing": true
+        },
+        {
+          "class": "DepictionSubheaderView",
           "title": "1.0.2",
           "useBoldText": true
         },
