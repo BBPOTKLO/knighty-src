@@ -45,12 +45,12 @@
       "views": [
         {
           "class": "DepictionSubheaderView",
-          "title": "1.1.1",
+          "title": "1.1.2",
           "useBoldText": true
         },
         {
           "class": "DepictionMarkdownView",
-          "markdown": "- Build arm64 and arm64e so Settings / A12+ can load the prefs bundle",
+          "markdown": "- Build arm64 and arm64e so Settings / A12+ can load the prefs bundle\n- Fix publish so Sileo actually gets the new version",
           "useSpacing": true
         },
         {

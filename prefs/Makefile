@@ -10,6 +10,7 @@ KnightyPrefs_FRAMEWORKS = UIKit
 KnightyPrefs_PRIVATE_FRAMEWORKS = Preferences
 KnightyPrefs_INSTALL_PATH = /Library/PreferenceBundles
 KnightyPrefs_CFLAGS = -fobjc-arc
+KnightyPrefs_LDFLAGS = -F$(THEOS_SDK_PATH)/System/Library/PrivateFrameworks
 
 include $(THEOS_MAKE_PATH)/bundle.mk
 
