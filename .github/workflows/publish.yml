@@ -52,7 +52,6 @@ jobs:
           git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/BBPOTKLO/knighty.git" /tmp/knighty-repo
           find /tmp/knighty-repo -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
           cp -a sileo-repo/. /tmp/knighty-repo/
-          printf '%s\n' '# Knighty' '' 'Add this source in **Sileo**:' '' '```' 'https://bbpotklo.github.io/knighty/' '```' '' 'This repository is the **install source** (compiled packages only). Source code is not published.' > /tmp/knighty-repo/README.md
           touch /tmp/knighty-repo/.nojekyll
           cd /tmp/knighty-repo
           git add -A

@@ -17,6 +17,7 @@ fi
 cp "${debs[@]}" "${OUT}/debs/"
 cp "${ROOT}/repo-assets/index.html" "${OUT}/index.html"
 cp "${ROOT}/repo-assets/depiction.json" "${OUT}/depiction.json"
+cp "${ROOT}/repo-assets/README.md" "${OUT}/README.md"
 
 cd "${OUT}"
 dpkg-scanpackages -m debs /dev/null > Packages

@@ -1,6 +1,8 @@
 # Knighty
 
-Jailbreak detection bypass for **Dopamine 3 / iOS 18**. Injects like a normal tweak and hooks detection APIs — does **not** disable injection like Hide Jailbreak.
+Jailbreak detection bypass for **Dopamine 3 / iOS 18**. Injects like a normal tweak and hooks detection APIs — it does **not** disable injection like Dopamine Hide Jailbreak.
+
+Source is in the private `knighty-src` repo. Public GitHub + Sileo only get binaries.
 
 ## Install with Sileo
 
@@ -35,7 +37,7 @@ For apps that still detect you: inject **only Knighty** for that app. Disable Cr
 ```bash
 export THEOS=~/theos
 make clean
-make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1
+make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1 ARCHS="arm64 arm64e"
 ```
 
 ## What it hooks
@@ -47,5 +49,3 @@ make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1
 | Dyld | `_dyld_get_image_name`, `dladdr` |
 | Network | `connect` to `127.0.0.1:27042` / `27043` |
 | Anti-debug | `sysctl` `P_TRACED` |
-
-Path rules live in `src/Rules.m` (Dopamine 3 preboot, `/var/jb`, TweakInject, etc.).
