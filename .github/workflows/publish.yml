@@ -6,20 +6,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
-  group: pages
+  group: publish-binaries
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,14 +42,23 @@ jobs:
       - name: Generate Sileo repo
         run: bash scripts/build-sileo-repo.sh
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: sileo-repo
-
-      - name: Deploy GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish binaries (no source)
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/BBPOTKLO/knighty-repo.git" /tmp/knighty-repo
+          find /tmp/knighty-repo -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          cp -a sileo-repo/. /tmp/knighty-repo/
+          printf '%s\n' '# Knighty' '' 'Sileo source. **Binaries only — source is not included.**' '' 'Add in Sileo:' '' '```' 'https://bbpotklo.github.io/knighty-repo/' '```' > /tmp/knighty-repo/README.md
+          touch /tmp/knighty-repo/.nojekyll
+          cd /tmp/knighty-repo
+          git add -A
+          git diff --cached --quiet && echo "No binary changes" && exit 0
+          git commit -m "Update Knighty packages"
+          git push
 
       - name: Upload .deb
         uses: actions/upload-artifact@v4

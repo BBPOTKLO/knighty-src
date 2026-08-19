@@ -10,6 +10,6 @@ Depends: firmware (>= 15.0), ellekit | mobilesubstrate, preferenceloader, com.op
 Conflicts: com.rezi.veil
 Replaces: com.rezi.veil
 Provides: com.rezi.veil
-Homepage: https://github.com/BBPOTKLO/knighty
-Depiction: https://bbpotklo.github.io/knighty/
-SileoDepiction: https://bbpotklo.github.io/knighty/depiction.json
+Homepage: https://bbpotklo.github.io/knighty-repo/
+Depiction: https://bbpotklo.github.io/knighty-repo/
+SileoDepiction: https://bbpotklo.github.io/knighty-repo/depiction.json
