@@ -1,4 +1,4 @@
-# Veil
+# Knighty
 
 Jailbreak detection bypass for **Dopamine 3 / iOS 18**. Injects like a normal tweak and hooks detection APIs — does **not** disable injection like Hide Jailbreak.
 
@@ -7,16 +7,16 @@ Jailbreak detection bypass for **Dopamine 3 / iOS 18**. Injects like a normal tw
 Add this source:
 
 ```
-https://bbpotklo.github.io/veil/
+https://bbpotklo.github.io/knighty/
 ```
 
-Then search **Veil**, install, respring.
+Then search **Knighty**, install, respring.
 
 Keep Dopamine **Hide Jailbreak** off.
 
 ## Choicy
 
-For apps that still detect you: inject **only Veil** for that app. Disable Crane, Ghost, and other UI tweaks there.
+For apps that still detect you: inject **only Knighty** for that app. Disable Crane, Ghost, and other UI tweaks there.
 
 ## Build locally
 

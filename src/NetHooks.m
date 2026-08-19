@@ -6,7 +6,7 @@
 
 static int (*orig_connect)(int, const struct sockaddr *, socklen_t) = NULL;
 
-static bool VeilIsLoopbackPortScan(const struct sockaddr *addr, socklen_t addrlen, uint16_t port) {
+static bool KnightyIsLoopbackPortScan(const struct sockaddr *addr, socklen_t addrlen, uint16_t port) {
     if (!addr || addrlen < sizeof(struct sockaddr_in)) return false;
     if (addr->sa_family != AF_INET) return false;
 
@@ -19,8 +19,8 @@ static bool VeilIsLoopbackPortScan(const struct sockaddr *addr, socklen_t addrle
 
 static int replaced_connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen) {
     /* Apps probe Frida / debug ports on localhost */
-    if (VeilIsLoopbackPortScan(addr, addrlen, 27042) ||
-        VeilIsLoopbackPortScan(addr, addrlen, 27043)) {
+    if (KnightyIsLoopbackPortScan(addr, addrlen, 27042) ||
+        KnightyIsLoopbackPortScan(addr, addrlen, 27043)) {
         errno = ECONNREFUSED;
         return -1;
     }
@@ -28,6 +28,6 @@ static int replaced_connect(int sockfd, const struct sockaddr *addr, socklen_t a
     return orig_connect(sockfd, addr, addrlen);
 }
 
-void VeilInstallNetHooks(void) {
+void KnightyInstallNetHooks(void) {
     MSHookFunction((void *)connect, (void *)replaced_connect, (void **)&orig_connect);
 }

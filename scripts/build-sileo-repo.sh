@@ -24,14 +24,14 @@ bzip2 -kf Packages
 gzip -kf Packages
 
 cat > Release <<EOF
-Origin: Veil
-Label: Veil
+Origin: Knighty
+Label: Knighty
 Suite: stable
 Version: 1.0
 Codename: ios
 Architectures: iphoneos-arm64
 Components: main
-Description: Veil — jailbreak hide tweak for Dopamine iOS 18
+Description: Knighty — jailbreak hide tweak for Dopamine iOS 18
 EOF
 
 echo "Sileo repo written to ${OUT}"

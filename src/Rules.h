@@ -7,10 +7,10 @@
 extern "C" {
 #endif
 
-bool VeilShouldHidePath(const char *path);
-bool VeilShouldHideDylibPath(const char *path);
-bool VeilShouldHideURLScheme(const char *scheme);
-bool VeilShouldHideBundleId(const char *bundleId);
+bool KnightyShouldHidePath(const char *path);
+bool KnightyShouldHideDylibPath(const char *path);
+bool KnightyShouldHideURLScheme(const char *scheme);
+bool KnightyShouldHideBundleId(const char *bundleId);
 
 #ifdef __cplusplus
 }

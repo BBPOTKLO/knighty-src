@@ -7,9 +7,9 @@
 #import <sys/sysctl.h>
 #import <sys/types.h>
 
-void VeilInstallFSHooks(void);
-void VeilInstallDyldHooks(void);
-void VeilInstallNetHooks(void);
+void KnightyInstallFSHooks(void);
+void KnightyInstallDyldHooks(void);
+void KnightyInstallNetHooks(void);
 
 static int (*orig_sysctl)(int *, u_int, void *, size_t *, void *, size_t) = NULL;
 
@@ -33,12 +33,12 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 %hook NSFileManager
 
 - (BOOL)fileExistsAtPath:(NSString *)path {
-    if (path && VeilShouldHidePath(path.UTF8String)) return NO;
+    if (path && KnightyShouldHidePath(path.UTF8String)) return NO;
     return %orig;
 }
 
 - (BOOL)fileExistsAtPath:(NSString *)path isDirectory:(BOOL *)isDirectory {
-    if (path && VeilShouldHidePath(path.UTF8String)) return NO;
+    if (path && KnightyShouldHidePath(path.UTF8String)) return NO;
     return %orig;
 }
 
@@ -49,7 +49,7 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
     NSMutableArray<NSString *> *filtered = [NSMutableArray arrayWithCapacity:items.count];
     for (NSString *item in items) {
         NSString *full = [path stringByAppendingPathComponent:item];
-        if (VeilShouldHidePath(full.UTF8String)) continue;
+        if (KnightyShouldHidePath(full.UTF8String)) continue;
         [filtered addObject:item];
     }
     return filtered;
@@ -61,7 +61,7 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 
 - (BOOL)canOpenURL:(NSURL *)url {
     NSString *scheme = url.scheme;
-    if (scheme.length && VeilShouldHideURLScheme(scheme.UTF8String)) {
+    if (scheme.length && KnightyShouldHideURLScheme(scheme.UTF8String)) {
         return NO;
     }
     return %orig;
@@ -69,7 +69,7 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 
 %end
 
-static BOOL VeilShouldSkipProcess(void) {
+static BOOL KnightyShouldSkipProcess(void) {
     NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
     if ([bid hasPrefix:@"com.apple."]) return YES;
 
@@ -91,10 +91,10 @@ static BOOL VeilShouldSkipProcess(void) {
 
 %ctor {
     @autoreleasepool {
-        if (VeilShouldSkipProcess()) return;
-        VeilInstallFSHooks();
-        VeilInstallDyldHooks();
-        VeilInstallNetHooks();
+        if (KnightyShouldSkipProcess()) return;
+        KnightyInstallFSHooks();
+        KnightyInstallDyldHooks();
+        KnightyInstallNetHooks();
         MSHookFunction((void *)sysctl, (void *)replaced_sysctl, (void **)&orig_sysctl);
     }
 }

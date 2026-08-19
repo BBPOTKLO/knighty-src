@@ -1,5 +1,5 @@
-Package: com.rezi.veil
-Name: Veil
+Package: com.rezi.knighty
+Name: Knighty
 Version: 1.0.0
 Architecture: iphoneos-arm64
 Description: Jailbreak detection bypass for iOS 18 rootless (Dopamine 3). Hides filesystem, dyld, URL schemes, and port scans while tweaks stay injected.
@@ -7,6 +7,6 @@ Maintainer: Rezi
 Author: Rezi
 Section: Tweaks
 Depends: firmware (>= 15.0), ellekit | mobilesubstrate
-Homepage: https://github.com/BBPOTKLO/veil
-Depiction: https://bbpotklo.github.io/veil/
-SileoDepiction: https://bbpotklo.github.io/veil/depiction.json
+Homepage: https://github.com/BBPOTKLO/knighty
+Depiction: https://bbpotklo.github.io/knighty/
+SileoDepiction: https://bbpotklo.github.io/knighty/depiction.json

@@ -4,54 +4,54 @@
 #import <strings.h>
 #import <ctype.h>
 
-static bool VeilContains(const char *haystack, const char *needle) {
+static bool KnightyContains(const char *haystack, const char *needle) {
     if (!haystack || !needle) return false;
     return strcasestr(haystack, needle) != NULL;
 }
 
-static bool VeilHasPrefix(const char *s, const char *prefix) {
+static bool KnightyHasPrefix(const char *s, const char *prefix) {
     if (!s || !prefix) return false;
     size_t n = strlen(prefix);
     return strncasecmp(s, prefix, n) == 0;
 }
 
-bool VeilShouldHidePath(const char *path) {
+bool KnightyShouldHidePath(const char *path) {
     if (!path || !path[0]) return false;
 
     /* Rootless / classic mount points */
-    if (VeilHasPrefix(path, "/var/jb")) return true;
-    if (VeilHasPrefix(path, "/private/var/jb")) return true;
-    if (VeilHasPrefix(path, "/var/LIY")) return true;
-    if (VeilHasPrefix(path, "/var/binpack")) return true;
+    if (KnightyHasPrefix(path, "/var/jb")) return true;
+    if (KnightyHasPrefix(path, "/private/var/jb")) return true;
+    if (KnightyHasPrefix(path, "/var/LIY")) return true;
+    if (KnightyHasPrefix(path, "/var/binpack")) return true;
 
     /* Dopamine 2/3 preboot layout (iOS 18) */
-    if (VeilContains(path, "/private/preboot/") && VeilContains(path, "dopamine")) return true;
-    if (VeilContains(path, "/preboot/") && VeilContains(path, "procursus")) return true;
-    if (VeilContains(path, "procursus")) return true;
-    if (VeilContains(path, "TweakInject")) return true;
-    if (VeilContains(path, "systemhook")) return true;
-    if (VeilContains(path, ".jbroot")) return true;
+    if (KnightyContains(path, "/private/preboot/") && KnightyContains(path, "dopamine")) return true;
+    if (KnightyContains(path, "/preboot/") && KnightyContains(path, "procursus")) return true;
+    if (KnightyContains(path, "procursus")) return true;
+    if (KnightyContains(path, "TweakInject")) return true;
+    if (KnightyContains(path, "systemhook")) return true;
+    if (KnightyContains(path, ".jbroot")) return true;
 
     /* Package managers / tools */
-    if (VeilContains(path, "/apt")) return true;
-    if (VeilContains(path, "/bin/bash")) return true;
-    if (VeilContains(path, "/bin/sh") && VeilContains(path, "/jb")) return true;
-    if (VeilContains(path, "/usr/bin/ssh")) return true;
-    if (VeilContains(path, "/usr/sbin/sshd")) return true;
-    if (VeilContains(path, "/etc/apt")) return true;
-    if (VeilContains(path, "Cydia")) return true;
-    if (VeilContains(path, "Sileo")) return true;
-    if (VeilContains(path, "Zebra")) return true;
-    if (VeilContains(path, "Filza")) return true;
-    if (VeilContains(path, "substrate")) return true;
-    if (VeilContains(path, "substitute")) return true;
-    if (VeilContains(path, "ellekit")) return true;
-    if (VeilContains(path, "frida")) return true;
-    if (VeilContains(path, "FridaGadget")) return true;
-    if (VeilContains(path, "libhooker")) return true;
-    if (VeilContains(path, "TweakLoader")) return true;
-    if (VeilContains(path, "MobileSubstrate")) return true;
-    if (VeilContains(path, "jailbreak")) return true;
+    if (KnightyContains(path, "/apt")) return true;
+    if (KnightyContains(path, "/bin/bash")) return true;
+    if (KnightyContains(path, "/bin/sh") && KnightyContains(path, "/jb")) return true;
+    if (KnightyContains(path, "/usr/bin/ssh")) return true;
+    if (KnightyContains(path, "/usr/sbin/sshd")) return true;
+    if (KnightyContains(path, "/etc/apt")) return true;
+    if (KnightyContains(path, "Cydia")) return true;
+    if (KnightyContains(path, "Sileo")) return true;
+    if (KnightyContains(path, "Zebra")) return true;
+    if (KnightyContains(path, "Filza")) return true;
+    if (KnightyContains(path, "substrate")) return true;
+    if (KnightyContains(path, "substitute")) return true;
+    if (KnightyContains(path, "ellekit")) return true;
+    if (KnightyContains(path, "frida")) return true;
+    if (KnightyContains(path, "FridaGadget")) return true;
+    if (KnightyContains(path, "libhooker")) return true;
+    if (KnightyContains(path, "TweakLoader")) return true;
+    if (KnightyContains(path, "MobileSubstrate")) return true;
+    if (KnightyContains(path, "jailbreak")) return true;
 
     /* Common detector probe paths */
     static const char *probes[] = {
@@ -79,18 +79,18 @@ bool VeilShouldHidePath(const char *path) {
     };
 
     for (int i = 0; probes[i]; i++) {
-        if (VeilHasPrefix(path, probes[i])) return true;
+        if (KnightyHasPrefix(path, probes[i])) return true;
     }
 
     return false;
 }
 
-bool VeilShouldHideDylibPath(const char *path) {
+bool KnightyShouldHideDylibPath(const char *path) {
     if (!path || !path[0]) return false;
-    if (VeilShouldHidePath(path)) return true;
+    if (KnightyShouldHidePath(path)) return true;
 
     static const char *needles[] = {
-        "Veil.dylib",
+        "Knighty.dylib",
         "Shadow.dylib",
         "Crane",
         "Ghost",
@@ -109,13 +109,13 @@ bool VeilShouldHideDylibPath(const char *path) {
     };
 
     for (int i = 0; needles[i]; i++) {
-        if (VeilContains(path, needles[i])) return true;
+        if (KnightyContains(path, needles[i])) return true;
     }
 
     return false;
 }
 
-bool VeilShouldHideURLScheme(const char *scheme) {
+bool KnightyShouldHideURLScheme(const char *scheme) {
     if (!scheme || !scheme[0]) return false;
 
     static const char *blocked[] = {
@@ -136,7 +136,7 @@ bool VeilShouldHideURLScheme(const char *scheme) {
     return false;
 }
 
-bool VeilShouldHideBundleId(const char *bundleId) {
+bool KnightyShouldHideBundleId(const char *bundleId) {
     if (!bundleId || !bundleId[0]) return false;
 
     static const char *blocked[] = {

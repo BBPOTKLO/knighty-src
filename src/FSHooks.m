@@ -10,7 +10,7 @@
 #import <sys/stat.h>
 #import <unistd.h>
 
-static void VeilMarkMissing(void) {
+static void KnightyMarkMissing(void) {
     errno = ENOENT;
 }
 
@@ -26,48 +26,48 @@ static ssize_t (*orig_readlink)(const char *, char *, size_t) = NULL;
 static char *(*orig_realpath)(const char *, char *) = NULL;
 
 static int replaced_stat(const char *path, struct stat *sb) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return -1;
     }
     return orig_stat(path, sb);
 }
 
 static int replaced_lstat(const char *path, struct stat *sb) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return -1;
     }
     return orig_lstat(path, sb);
 }
 
 static int replaced_fstatat(int dirfd, const char *path, struct stat *sb, int flags) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return -1;
     }
     return orig_fstatat(dirfd, path, sb, flags);
 }
 
 static int replaced_access(const char *path, int mode) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return -1;
     }
     return orig_access(path, mode);
 }
 
 static int replaced_faccessat(int dirfd, const char *path, int mode, int flags) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return -1;
     }
     return orig_faccessat(dirfd, path, mode, flags);
 }
 
 static int replaced_open(const char *path, int flags, ...) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return -1;
     }
 
@@ -84,8 +84,8 @@ static int replaced_open(const char *path, int flags, ...) {
 }
 
 static int replaced_openat(int dirfd, const char *path, int flags, ...) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return -1;
     }
 
@@ -102,24 +102,24 @@ static int replaced_openat(int dirfd, const char *path, int flags, ...) {
 }
 
 static FILE *replaced_fopen(const char *path, const char *mode) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return NULL;
     }
     return orig_fopen(path, mode);
 }
 
 static ssize_t replaced_readlink(const char *path, char *buf, size_t bufsize) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return -1;
     }
 
     ssize_t n = orig_readlink(path, buf, bufsize);
     if (n > 0 && buf) {
         buf[n] = '\0';
-        if (VeilShouldHidePath(buf)) {
-            VeilMarkMissing();
+        if (KnightyShouldHidePath(buf)) {
+            KnightyMarkMissing();
             return -1;
         }
     }
@@ -127,20 +127,20 @@ static ssize_t replaced_readlink(const char *path, char *buf, size_t bufsize) {
 }
 
 static char *replaced_realpath(const char *path, char *resolved) {
-    if (VeilShouldHidePath(path)) {
-        VeilMarkMissing();
+    if (KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
         return NULL;
     }
 
     char *out = orig_realpath(path, resolved);
-    if (out && VeilShouldHidePath(out)) {
-        VeilMarkMissing();
+    if (out && KnightyShouldHidePath(out)) {
+        KnightyMarkMissing();
         return NULL;
     }
     return out;
 }
 
-void VeilInstallFSHooks(void) {
+void KnightyInstallFSHooks(void) {
     MSHookFunction((void *)stat, (void *)replaced_stat, (void **)&orig_stat);
     MSHookFunction((void *)lstat, (void *)replaced_lstat, (void **)&orig_lstat);
     MSHookFunction((void *)fstatat, (void *)replaced_fstatat, (void **)&orig_fstatat);
