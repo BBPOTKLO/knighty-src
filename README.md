@@ -7,7 +7,7 @@ Jailbreak detection bypass for **Dopamine 3 / iOS 18**. Injects like a normal tw
 Add this source:
 
 ```
-https://bbpotklo.github.io/knighty-repo/
+https://bbpotklo.github.io/knighty/
 ```
 
 Then search **Knighty**, install, respring.
