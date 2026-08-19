@@ -17,9 +17,9 @@ extern char **environ;
         @try {
             _specifiers = [self loadSpecifiersFromPlistName:@"Root" target:self];
         } @catch (NSException *ex) {
-            _specifiers = @[];
+            _specifiers = [NSMutableArray array];
         }
-        if (!_specifiers) _specifiers = @[];
+        if (!_specifiers) _specifiers = [NSMutableArray array];
     }
     return _specifiers;
 }
