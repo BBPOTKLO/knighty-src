@@ -14,4 +14,7 @@ include $(THEOS_MAKE_PATH)/bundle.mk
 internal-stage::
 	$(ECHO_NOTHING)mkdir -p $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences$(ECHO_END)
 	$(ECHO_NOTHING)cp entry.plist $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/Knighty.plist$(ECHO_END)
+	$(ECHO_NOTHING)cp Resources/icon.png $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/icon.png$(ECHO_END)
+	$(ECHO_NOTHING)cp Resources/icon@2x.png $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/icon@2x.png$(ECHO_END)
+	$(ECHO_NOTHING)cp Resources/icon@3x.png $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/icon@3x.png$(ECHO_END)
 	$(ECHO_NOTHING)rm -f $(THEOS_STAGING_DIR)/Library/PreferenceBundles/KnightyPrefs.bundle/KnightyPrefs$(ECHO_END)

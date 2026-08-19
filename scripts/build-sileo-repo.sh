@@ -18,6 +18,8 @@ cp "${debs[@]}" "${OUT}/debs/"
 cp "${ROOT}/repo-assets/index.html" "${OUT}/index.html"
 cp "${ROOT}/repo-assets/depiction.json" "${OUT}/depiction.json"
 cp "${ROOT}/repo-assets/README.md" "${OUT}/README.md"
+cp "${ROOT}/repo-assets/icon.png" "${OUT}/icon.png"
+cp "${ROOT}/repo-assets/CydiaIcon.png" "${OUT}/CydiaIcon.png"
 
 cd "${OUT}"
 dpkg-scanpackages -m debs /dev/null > Packages
