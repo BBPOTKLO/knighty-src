@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${ROOT}/sileo-repo"
+
+rm -rf "${OUT}"
+mkdir -p "${OUT}/debs"
+
+shopt -s nullglob
+debs=("${ROOT}"/packages/*.deb)
+if [[ ${#debs[@]} -eq 0 ]]; then
+  echo "No .deb files in packages/" >&2
+  exit 1
+fi
+
+cp "${debs[@]}" "${OUT}/debs/"
+cp "${ROOT}/repo-assets/index.html" "${OUT}/index.html"
+cp "${ROOT}/repo-assets/depiction.json" "${OUT}/depiction.json"
+
+cd "${OUT}"
+dpkg-scanpackages -m debs /dev/null > Packages
+bzip2 -kf Packages
+gzip -kf Packages
+
+cat > Release <<EOF
+Origin: Veil
+Label: Veil
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm64
+Components: main
+Description: Veil — jailbreak hide tweak for Dopamine iOS 18
+EOF
+
+echo "Sileo repo written to ${OUT}"
+ls -la "${OUT}" "${OUT}/debs"

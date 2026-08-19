@@ -1,0 +1,6 @@
+.theos/
+packages/
+sileo-repo/
+*.deb
+.DS_Store
+

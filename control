@@ -1,0 +1,12 @@
+Package: com.rezi.veil
+Name: Veil
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Jailbreak detection bypass for iOS 18 rootless (Dopamine 3). Hides filesystem, dyld, URL schemes, and port scans while tweaks stay injected.
+Maintainer: Rezi
+Author: Rezi
+Section: Tweaks
+Depends: firmware (>= 15.0), ellekit | mobilesubstrate
+Homepage: https://github.com/BBPOTKLO/veil
+Depiction: https://bbpotklo.github.io/veil/
+SileoDepiction: https://bbpotklo.github.io/veil/depiction.json
