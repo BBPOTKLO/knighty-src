@@ -4,6 +4,7 @@
 #import <fcntl.h>
 #import <stdarg.h>
 #import <stdbool.h>
+#import <stdio.h>
 #import <string.h>
 #import <substrate.h>
 #import <sys/stat.h>

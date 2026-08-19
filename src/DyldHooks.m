@@ -1,8 +1,9 @@
 #import "Rules.h"
 
+#import <dlfcn.h>
 #import <mach-o/dyld.h>
-#import <substrate.h>
 #import <string.h>
+#import <substrate.h>
 
 static const char *kVeilSafeDylibName = "/usr/lib/libobjc.A.dylib";
 
