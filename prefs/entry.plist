@@ -57,19 +57,11 @@
 			<key>label</key>
 			<string>Applications</string>
 			<key>footerText</key>
-			<string>Turn off All Applications, then pick apps.</string>
+			<string>All Applications is a switch. Tap Enabled Applications for the app list (needs AltList). Turn All Applications off first if you only want picked apps.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
-			<string>PSLinkCell</string>
-			<key>bundle</key>
-			<string>AltList</string>
-			<key>bundlePath</key>
-			<string>/var/jb/Library/PreferenceBundles/AltList.bundle</string>
-			<key>isController</key>
-			<true/>
-			<key>overridePrincipalClass</key>
-			<true/>
+			<string>PSLinkListCell</string>
 			<key>detail</key>
 			<string>ATLApplicationListMultiSelectionController</string>
 			<key>defaults</key>

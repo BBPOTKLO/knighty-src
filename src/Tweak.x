@@ -1,6 +1,8 @@
+#import "HookUtil.h"
 #import "Prefs.h"
 #import "Rules.h"
 
+#import <CoreFoundation/CoreFoundation.h>
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <mach-o/dyld.h>
@@ -22,27 +24,15 @@ void KnightyInstallSyscallHooks(void);
 - (NSArray *)applicationsAvailableForHandlingURLScheme:(NSString *)urlScheme;
 @end
 
-static BOOL KnightyPathLooksProtected(const char *s) {
-    if (!s || !s[0]) return NO;
-    static const char *needles[] = {
-        "Sileo", "sileod", "Zebra", "Cydia", "Filza", "Dopamine",
-        "TrollStore", "NewTerm", "installer", "dpkg", "apt-get",
-        "Preferences", "Settings", "SpringBoard", "sshd", "frida", NULL
-    };
-    for (int i = 0; needles[i]; i++) {
-        if (strcasestr(s, needles[i])) return YES;
-    }
-    return NO;
-}
-
 static BOOL KnightyIsProtectedProcess(void) {
     const char *prog = getprogname();
-    if (prog && strcasecmp(prog, "SpringBoard") == 0) return YES;
-    if (KnightyPathLooksProtected(prog)) return YES;
-
-    if (_dyld_image_count() > 0) {
-        const char *image = _dyld_get_image_name(0);
-        if (KnightyPathLooksProtected(image)) return YES;
+    if (prog) {
+        if (strcasecmp(prog, "SpringBoard") == 0) return YES;
+        if (strcasecmp(prog, "Preferences") == 0) return YES;
+        if (strcasestr(prog, "Sileo")) return YES;
+        if (strcasestr(prog, "Filza")) return YES;
+        if (strcasestr(prog, "Cydia")) return YES;
+        if (strcasestr(prog, "frida")) return YES;
     }
 
     NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
@@ -190,6 +180,21 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 
 %end
 
+static Boolean (*orig_LSCanOpenURL)(CFURLRef) = NULL;
+
+static Boolean replaced_LSCanOpenURL(CFURLRef url) {
+    if (url && KnightyHideURL()) {
+        CFStringRef scheme = CFURLCopyScheme(url);
+        if (scheme) {
+            char buf[64] = {0};
+            Boolean ok = CFStringGetCString(scheme, buf, sizeof(buf), kCFStringEncodingUTF8);
+            CFRelease(scheme);
+            if (ok && KnightyShouldHideURLScheme(buf)) return 0;
+        }
+    }
+    return orig_LSCanOpenURL ? orig_LSCanOpenURL(url) : 0;
+}
+
 %ctor {
     @autoreleasepool {
         const char *prog = getprogname();
@@ -197,11 +202,15 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
         if (KnightyIsProtectedProcess()) return;
         KnightyPrefsSetAlwaysOff(false);
         KnightyPrefsStart();
-        %init(KnightyHooks);
         KnightyInstallFSHooks();
         KnightyInstallSyscallHooks();
         KnightyInstallDyldHooks();
         KnightyInstallNetHooks();
-        MSHookFunction((void *)sysctl, (void *)replaced_sysctl, (void **)&orig_sysctl);
+        KnightyHookUnique("sysctl", (void *)replaced_sysctl, (void **)&orig_sysctl);
+        KnightyHookUnique("_LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
+        KnightyHookUnique("LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
+        KnightyRegisterDlsym("_LSCanOpenURL", (void *)replaced_LSCanOpenURL);
+        KnightyInstallDlsymHook();
+        %init(KnightyHooks);
     }
 }

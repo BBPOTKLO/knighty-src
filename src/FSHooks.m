@@ -1,3 +1,4 @@
+#import "HookUtil.h"
 #import "Prefs.h"
 #import "Rules.h"
 
@@ -191,32 +192,32 @@ static int replaced_lstat64(const char *path, struct stat *sb) {
 }
 
 void KnightyInstallFSHooks(void) {
-    void *stat_sym = (void *)stat;
-    void *lstat_sym = (void *)lstat;
-    void *stat64_sym = dlsym(RTLD_DEFAULT, "stat64");
-    void *lstat64_sym = dlsym(RTLD_DEFAULT, "lstat64");
-    void *getattrlistat_sym = dlsym(RTLD_DEFAULT, "getattrlistat");
+    KnightyHookUnique("stat", (void *)replaced_stat, (void **)&orig_stat);
+    KnightyHookUnique("lstat", (void *)replaced_lstat, (void **)&orig_lstat);
+    KnightyHookUnique("fstatat", (void *)replaced_fstatat, (void **)&orig_fstatat);
+    KnightyHookUnique("access", (void *)replaced_access, (void **)&orig_access);
+    KnightyHookUnique("faccessat", (void *)replaced_faccessat, (void **)&orig_faccessat);
+    KnightyHookUnique("open", (void *)replaced_open, (void **)&orig_open);
+    KnightyHookUnique("openat", (void *)replaced_openat, (void **)&orig_openat);
+    KnightyHookUnique("fopen", (void *)replaced_fopen, (void **)&orig_fopen);
+    KnightyHookUnique("readlink", (void *)replaced_readlink, (void **)&orig_readlink);
+    KnightyHookUnique("realpath", (void *)replaced_realpath, (void **)&orig_realpath);
+    KnightyHookUnique("getattrlist", (void *)replaced_getattrlist, (void **)&orig_getattrlist);
+    KnightyHookUnique("statfs", (void *)replaced_statfs, (void **)&orig_statfs);
+    KnightyHookUnique("getattrlistat", (void *)replaced_getattrlistat, (void **)&orig_getattrlistat);
+    KnightyHookUnique("stat64", (void *)replaced_stat64, (void **)&orig_stat64);
+    KnightyHookUnique("lstat64", (void *)replaced_lstat64, (void **)&orig_lstat64);
+    KnightyHookUnique("__stat64", (void *)replaced_stat64, (void **)&orig_stat64);
+    KnightyHookUnique("__lstat64", (void *)replaced_lstat64, (void **)&orig_lstat64);
 
-    MSHookFunction(stat_sym, (void *)replaced_stat, (void **)&orig_stat);
-    MSHookFunction(lstat_sym, (void *)replaced_lstat, (void **)&orig_lstat);
-    MSHookFunction((void *)fstatat, (void *)replaced_fstatat, (void **)&orig_fstatat);
-    MSHookFunction((void *)access, (void *)replaced_access, (void **)&orig_access);
-    MSHookFunction((void *)faccessat, (void *)replaced_faccessat, (void **)&orig_faccessat);
-    MSHookFunction((void *)open, (void *)replaced_open, (void **)&orig_open);
-    MSHookFunction((void *)openat, (void *)replaced_openat, (void **)&orig_openat);
-    MSHookFunction((void *)fopen, (void *)replaced_fopen, (void **)&orig_fopen);
-    MSHookFunction((void *)readlink, (void *)replaced_readlink, (void **)&orig_readlink);
-    MSHookFunction((void *)realpath, (void *)replaced_realpath, (void **)&orig_realpath);
-    MSHookFunction((void *)getattrlist, (void *)replaced_getattrlist, (void **)&orig_getattrlist);
-    MSHookFunction((void *)statfs, (void *)replaced_statfs, (void **)&orig_statfs);
-
-    if (getattrlistat_sym) {
-        MSHookFunction(getattrlistat_sym, (void *)replaced_getattrlistat, (void **)&orig_getattrlistat);
-    }
-    if (stat64_sym && stat64_sym != stat_sym) {
-        MSHookFunction(stat64_sym, (void *)replaced_stat64, (void **)&orig_stat64);
-    }
-    if (lstat64_sym && lstat64_sym != lstat_sym) {
-        MSHookFunction(lstat64_sym, (void *)replaced_lstat64, (void **)&orig_lstat64);
-    }
+    KnightyRegisterDlsym("stat", (void *)replaced_stat);
+    KnightyRegisterDlsym("lstat", (void *)replaced_lstat);
+    KnightyRegisterDlsym("access", (void *)replaced_access);
+    KnightyRegisterDlsym("open", (void *)replaced_open);
+    KnightyRegisterDlsym("fopen", (void *)replaced_fopen);
+    KnightyRegisterDlsym("getattrlist", (void *)replaced_getattrlist);
+    KnightyRegisterDlsym("statfs", (void *)replaced_statfs);
+    KnightyRegisterDlsym("realpath", (void *)replaced_realpath);
+    KnightyRegisterDlsym("__stat64", (void *)replaced_stat64);
+    KnightyRegisterDlsym("__lstat64", (void *)replaced_lstat64);
 }

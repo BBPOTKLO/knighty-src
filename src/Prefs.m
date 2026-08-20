@@ -79,6 +79,7 @@ bool KnightyIsActive(void) {
     if (KnightyBool(@"applyToAll", YES)) return true;
 
     NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
+    if (bid.length == 0) return true;
     return KnightyAppIsSelected(bid) ? true : false;
 }
 

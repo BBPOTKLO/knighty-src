@@ -1,3 +1,4 @@
+#import "HookUtil.h"
 #import "NetHooks.h"
 #import "Prefs.h"
 
@@ -11,6 +12,7 @@
 
 static int (*orig_connect)(int, const struct sockaddr *, socklen_t) = NULL;
 static int (*orig_connect_nocancel)(int, const struct sockaddr *, socklen_t) = NULL;
+static int (*orig___connect)(int, const struct sockaddr *, socklen_t) = NULL;
 
 static bool KnightyIsFridaPort(uint16_t host_port) {
     return host_port == 27042 || host_port == 27043;
@@ -65,11 +67,20 @@ static int replaced_connect_nocancel(int sockfd, const struct sockaddr *addr, so
     return orig_connect_nocancel(sockfd, addr, addrlen);
 }
 
-void KnightyInstallNetHooks(void) {
-    MSHookFunction((void *)connect, (void *)replaced_connect, (void **)&orig_connect);
-
-    void *nocancel = dlsym(RTLD_DEFAULT, "connect$NOCANCEL");
-    if (nocancel && nocancel != (void *)connect) {
-        MSHookFunction(nocancel, (void *)replaced_connect_nocancel, (void **)&orig_connect_nocancel);
+static int replaced___connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen) {
+    if (KnightyHidePorts() && KnightyShouldRefuseConnect(addr, addrlen)) {
+        errno = ECONNREFUSED;
+        return -1;
     }
+    return orig___connect(sockfd, addr, addrlen);
+}
+
+void KnightyInstallNetHooks(void) {
+    KnightyHookUnique("connect", (void *)replaced_connect, (void **)&orig_connect);
+    KnightyHookUnique("connect$NOCANCEL", (void *)replaced_connect_nocancel, (void **)&orig_connect_nocancel);
+    KnightyHookUnique("__connect", (void *)replaced___connect, (void **)&orig___connect);
+
+    KnightyRegisterDlsym("connect", (void *)replaced_connect);
+    KnightyRegisterDlsym("connect$NOCANCEL", (void *)replaced_connect_nocancel);
+    KnightyRegisterDlsym("__connect", (void *)replaced___connect);
 }

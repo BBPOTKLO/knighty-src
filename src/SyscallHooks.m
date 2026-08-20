@@ -1,3 +1,4 @@
+#import "HookUtil.h"
 #import "NetHooks.h"
 #import "Prefs.h"
 #import "Rules.h"
@@ -97,7 +98,6 @@ static int replaced_syscall(int number, long a1, long a2, long a3, long a4, long
 }
 
 void KnightyInstallSyscallHooks(void) {
-    void *sym = dlsym(RTLD_DEFAULT, "syscall");
-    if (!sym) return;
-    MSHookFunction(sym, (void *)replaced_syscall, (void **)&orig_syscall);
+    KnightyHookUnique("syscall", (void *)replaced_syscall, (void **)&orig_syscall);
+    KnightyRegisterDlsym("syscall", (void *)replaced_syscall);
 }
