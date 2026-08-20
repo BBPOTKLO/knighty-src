@@ -34,7 +34,7 @@ Version: 1.0
 Codename: ios
 Architectures: iphoneos-arm64
 Components: main
-Description: Knighty — jailbreak hide tweak for Dopamine iOS 18
+Description: First jailbreak hider for iOS 18 / Dopamine 3
 EOF
 
 echo "Sileo repo written to ${OUT}"
