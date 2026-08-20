@@ -23,8 +23,7 @@ Keep Dopamine **Hide Jailbreak** off.
 After install, open the **Settings** app. **Knighty** is in the main list with your other tweaks (near the bottom).
 
 - **Enabled** — master switch
-- **All Applications** — on = every app (except Sileo/Filza/Settings). Off = only apps you pick
-- **Knighty Applicationlist** — separate Settings row (same icon) with search; app switches start off
+- **Knighty Applicationlist** — only these apps get Knighty hooks (same icon). Enable Dasher here.
 - Hook toggles for files, tweaks, URL schemes, Frida ports, VPN, debugger flag
 Respring from Sileo after changing settings if an app still sees the jailbreak.
 

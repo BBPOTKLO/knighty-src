@@ -21,7 +21,7 @@
 			<key>label</key>
 			<string>Knighty</string>
 			<key>footerText</key>
-			<string>Jailbreak hide stays injected. Sileo, Filza, and Settings are never hooked. Pick apps in Settings → Knighty Applicationlist (same icon). Turn All Applications off first. Respring from Sileo after changes if an app still sees the jailbreak.</string>
+			<string>Jailbreak hide stays injected. Sileo, Filza, Settings, and App Store are never hooked. Hooks run only in apps you enable in Settings → Knighty Applicationlist (same icon). Respring after changing the list.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -34,20 +34,6 @@
 			<string>enabled</string>
 			<key>label</key>
 			<string>Enabled</string>
-			<key>PostNotification</key>
-			<string>com.rezi.knighty/ReloadPrefs</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
-			<true/>
-			<key>defaults</key>
-			<string>com.rezi.knighty</string>
-			<key>key</key>
-			<string>applyToAll</string>
-			<key>label</key>
-			<string>All Applications</string>
 			<key>PostNotification</key>
 			<string>com.rezi.knighty/ReloadPrefs</string>
 		</dict>

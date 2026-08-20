@@ -217,19 +217,26 @@ static Boolean replaced_LSCanOpenURL(CFURLRef url) {
 }
 
 %ctor {
-    @autoreleasepool {
-        if (KnightySkipProcessName(getprogname())) return;
-        KnightyPrefsSetAlwaysOff(false);
-        KnightyPrefsStart();
-        KnightyInstallFSHooks();
-        KnightyInstallSyscallHooks();
-        KnightyInstallDyldHooks();
-        KnightyInstallNetHooks();
-        KnightyHookUnique("sysctl", (void *)replaced_sysctl, (void **)&orig_sysctl);
-        KnightyHookUnique("_LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
-        KnightyHookUnique("LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
-        KnightyRegisterDlsym("_LSCanOpenURL", (void *)replaced_LSCanOpenURL);
-        KnightyInstallDlsymHook();
-        %init(KnightyHooks);
-    }
+    if (KnightySkipProcessName(getprogname())) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        @autoreleasepool {
+            static dispatch_once_t onceToken;
+            dispatch_once(&onceToken, ^{
+                if (KnightyIsProtectedProcess()) return;
+                KnightyPrefsSetAlwaysOff(false);
+                KnightyPrefsStart();
+                if (!KnightyIsActive()) return;
+                KnightyInstallFSHooks();
+                KnightyInstallSyscallHooks();
+                KnightyInstallDyldHooks();
+                KnightyInstallNetHooks();
+                KnightyHookUnique("sysctl", (void *)replaced_sysctl, (void **)&orig_sysctl);
+                KnightyHookUnique("_LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
+                KnightyHookUnique("LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
+                KnightyRegisterDlsym("_LSCanOpenURL", (void *)replaced_LSCanOpenURL);
+                KnightyInstallDlsymHook();
+                %init(KnightyHooks);
+            });
+        }
+    });
 }

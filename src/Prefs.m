@@ -109,12 +109,6 @@ bool KnightyIsActive(void) {
     if (!gPrefs) KnightyPrefsReload();
     if (!KnightyBool(@"enabled", YES)) return false;
 
-    BOOL applyAll = KnightyBool(@"applyToAll", YES);
-    if (gPrefs[@"applyToAll"] == nil && gPrefs[@"enabledApplications"] != nil) {
-        applyAll = NO;
-    }
-    if (applyAll) return true;
-
     NSBundle *bundle = NSBundle.mainBundle;
     id raw = bundle ? [bundle bundleIdentifier] : nil;
     if (![raw isKindOfClass:[NSString class]]) return false;
