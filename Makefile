@@ -15,8 +15,13 @@ Knighty_CFLAGS = -fobjc-arc -Wno-unused-function
 Knighty_FRAMEWORKS = UIKit Foundation
 
 include $(THEOS_MAKE_PATH)/tweak.mk
-SUBPROJECTS += prefs
-include $(THEOS_MAKE_PATH)/aggregate.mk
+
+internal-stage::
+	$(ECHO_NOTHING)mkdir -p $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences$(ECHO_END)
+	$(ECHO_NOTHING)cp prefs/entry.plist $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/Knighty.plist$(ECHO_END)
+	$(ECHO_NOTHING)cp prefs/Resources/icon.png $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/icon.png$(ECHO_END)
+	$(ECHO_NOTHING)cp prefs/Resources/icon@2x.png $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/icon@2x.png$(ECHO_END)
+	$(ECHO_NOTHING)cp prefs/Resources/icon@3x.png $(THEOS_STAGING_DIR)/Library/PreferenceLoader/Preferences/icon@3x.png$(ECHO_END)
 
 ifeq ($(THEOS_PACKAGE_SCHEME),rootless)
 internal-package::
