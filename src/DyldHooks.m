@@ -7,11 +7,12 @@
 #import <mach/task_info.h>
 #import <mach-o/dyld.h>
 #import <mach-o/dyld_images.h>
-#import <objc/runtime.h>
 #import <os/lock.h>
 #import <stdlib.h>
 #import <string.h>
 #import <substrate.h>
+
+extern char ***_NSGetEnviron(void);
 
 static uint32_t (*orig__dyld_image_count)(void) = NULL;
 static const char *(*orig__dyld_get_image_name)(uint32_t) = NULL;
@@ -23,11 +24,6 @@ static void (*orig__dyld_register_func_for_add_image)(void (*)(const struct mach
 static void (*orig__dyld_register_func_for_remove_image)(void (*)(const struct mach_header *, intptr_t)) = NULL;
 static const char *(*orig_dyld_image_path_containing_address)(const void *) = NULL;
 static const struct dyld_all_image_infos *(*orig__dyld_get_all_image_infos)(void) = NULL;
-static char *(*orig_getenv)(const char *) = NULL;
-static char ***(*orig_NSGetEnviron)(void) = NULL;
-static const char **(*orig_objc_copyImageNames)(unsigned int *) = NULL;
-static const char *(*orig_class_getImageName)(Class) = NULL;
-static const char **(*orig_objc_copyClassNamesForImage)(const char *, unsigned int *) = NULL;
 static void *(*orig_dlopen)(const char *, int) = NULL;
 
 #define kKnightyMaxAddCbs 16
@@ -46,8 +42,7 @@ static struct dyld_image_info gFakeImages[kKnightyMaxFakeImages];
 static bool KnightyRealIndexHidden(uint32_t realIndex) {
     if (!orig__dyld_get_image_name || !KnightyHideDyld()) return false;
     const char *name = orig__dyld_get_image_name(realIndex);
-    if (!name || !name[0]) return true;
-    return KnightyShouldHideDylibPath(name);
+    return name && name[0] && KnightyShouldHideDylibPath(name);
 }
 
 static uint32_t KnightyMapVisibleToReal(uint32_t visible) {
@@ -166,91 +161,17 @@ static const struct dyld_all_image_infos *replaced__dyld_get_all_image_infos(voi
     return fake;
 }
 
-static bool KnightyIsDyldEnvName(const char *name) {
-    if (!name || !name[0]) return false;
-    if (strncmp(name, "DYLD_", 5) == 0) return true;
-    if (strcmp(name, "_MSSafeMode") == 0) return true;
-    return false;
-}
-
-static char *replaced_getenv(const char *name) {
-    if (KnightyHideDyld() && KnightyIsDyldEnvName(name)) return NULL;
-    return orig_getenv ? orig_getenv(name) : NULL;
-}
-
-static char **gEnvCopy = NULL;
-static char **gEnvHolder = NULL;
-static int gEnvCap = 0;
-
-static char ***replaced_NSGetEnviron(void) {
-    char ***realp = orig_NSGetEnviron ? orig_NSGetEnviron() : NULL;
-    if (!realp || !*realp || !KnightyHideDyld()) return realp;
-    char **real = *realp;
-    int n = 0;
-    while (real[n]) n++;
-    if (n + 1 > gEnvCap) {
-        char **neu = (char **)realloc(gEnvCopy, sizeof(char *) * (size_t)(n + 1));
-        if (!neu) return realp;
-        gEnvCopy = neu;
-        gEnvCap = n + 1;
+static void KnightyStripDyldEnv(void) {
+    char ***envp = _NSGetEnviron();
+    if (!envp || !*envp) return;
+    char **env = *envp;
+    int w = 0;
+    for (int r = 0; env[r]; r++) {
+        if (strncmp(env[r], "DYLD_", 5) == 0) continue;
+        if (strncmp(env[r], "_MSSafeMode=", 12) == 0) continue;
+        env[w++] = env[r];
     }
-    int j = 0;
-    for (int i = 0; i < n; i++) {
-        if (real[i] && strncmp(real[i], "DYLD_", 5) == 0) continue;
-        if (real[i] && strncmp(real[i], "_MSSafeMode=", 12) == 0) continue;
-        gEnvCopy[j++] = real[i];
-    }
-    gEnvCopy[j] = NULL;
-    gEnvHolder = gEnvCopy;
-    return &gEnvHolder;
-}
-
-static const char **replaced_objc_copyImageNames(unsigned int *outCount) {
-    unsigned int n = 0;
-    const char **names = orig_objc_copyImageNames ? orig_objc_copyImageNames(&n) : NULL;
-    if (!names) {
-        if (outCount) *outCount = 0;
-        return names;
-    }
-    if (!KnightyHideDyld()) {
-        if (outCount) *outCount = n;
-        return names;
-    }
-    unsigned int vis = 0;
-    for (unsigned int i = 0; i < n; i++) {
-        if (names[i] && KnightyShouldHideDylibPath(names[i])) continue;
-        vis++;
-    }
-    const char **out = (const char **)malloc(sizeof(char *) * (vis + 1));
-    if (!out) {
-        if (outCount) *outCount = n;
-        return names;
-    }
-    unsigned int j = 0;
-    for (unsigned int i = 0; i < n; i++) {
-        if (names[i] && KnightyShouldHideDylibPath(names[i])) continue;
-        out[j++] = names[i];
-    }
-    out[j] = NULL;
-    if (outCount) *outCount = j;
-    free((void *)names);
-    return out;
-}
-
-static const char *replaced_class_getImageName(Class cls) {
-    const char *n = orig_class_getImageName ? orig_class_getImageName(cls) : NULL;
-    if (n && KnightyHideDyld() && KnightyShouldHideDylibPath(n)) return "/usr/lib/libobjc.A.dylib";
-    return n;
-}
-
-static const char **replaced_objc_copyClassNamesForImage(const char *image, unsigned int *outCount) {
-    if (KnightyHideDyld() && image && KnightyShouldHideDylibPath(image)) {
-        if (outCount) *outCount = 0;
-        const char **empty = (const char **)malloc(sizeof(char *));
-        if (empty) empty[0] = NULL;
-        return empty;
-    }
-    return orig_objc_copyClassNamesForImage ? orig_objc_copyClassNamesForImage(image, outCount) : NULL;
+    env[w] = NULL;
 }
 
 static void *replaced_dlopen(const char *path, int mode) {
@@ -307,6 +228,8 @@ static void replaced__dyld_register_func_for_remove_image(void (*fn)(const struc
 }
 
 void KnightyInstallDyldHooks(void) {
+    KnightyStripDyldEnv();
+
     KnightyHookUnique("_dyld_image_count", (void *)replaced__dyld_image_count, (void **)&orig__dyld_image_count);
     KnightyHookUnique("_dyld_get_image_name", (void *)replaced__dyld_get_image_name, (void **)&orig__dyld_get_image_name);
     KnightyHookUnique("_dyld_get_image_header", (void *)replaced__dyld_get_image_header, (void **)&orig__dyld_get_image_header);
@@ -317,11 +240,6 @@ void KnightyInstallDyldHooks(void) {
     KnightyHookUnique("_dyld_register_func_for_add_image", (void *)replaced__dyld_register_func_for_add_image, (void **)&orig__dyld_register_func_for_add_image);
     KnightyHookUnique("_dyld_register_func_for_remove_image", (void *)replaced__dyld_register_func_for_remove_image, (void **)&orig__dyld_register_func_for_remove_image);
     KnightyHookUnique("_dyld_get_all_image_infos", (void *)replaced__dyld_get_all_image_infos, (void **)&orig__dyld_get_all_image_infos);
-    KnightyHookUnique("getenv", (void *)replaced_getenv, (void **)&orig_getenv);
-    KnightyHookUnique("_NSGetEnviron", (void *)replaced_NSGetEnviron, (void **)&orig_NSGetEnviron);
-    KnightyHookUnique("objc_copyImageNames", (void *)replaced_objc_copyImageNames, (void **)&orig_objc_copyImageNames);
-    KnightyHookUnique("class_getImageName", (void *)replaced_class_getImageName, (void **)&orig_class_getImageName);
-    KnightyHookUnique("objc_copyClassNamesForImage", (void *)replaced_objc_copyClassNamesForImage, (void **)&orig_objc_copyClassNamesForImage);
     KnightyHookUnique("dlopen", (void *)replaced_dlopen, (void **)&orig_dlopen);
 
     KnightyRegisterDlsym("_dyld_image_count", (void *)replaced__dyld_image_count);
@@ -334,10 +252,6 @@ void KnightyInstallDyldHooks(void) {
     KnightyRegisterDlsym("_dyld_register_func_for_add_image", (void *)replaced__dyld_register_func_for_add_image);
     KnightyRegisterDlsym("_dyld_register_func_for_remove_image", (void *)replaced__dyld_register_func_for_remove_image);
     KnightyRegisterDlsym("_dyld_get_all_image_infos", (void *)replaced__dyld_get_all_image_infos);
-    KnightyRegisterDlsym("getenv", (void *)replaced_getenv);
-    KnightyRegisterDlsym("objc_copyImageNames", (void *)replaced_objc_copyImageNames);
-    KnightyRegisterDlsym("class_getImageName", (void *)replaced_class_getImageName);
-    KnightyRegisterDlsym("objc_copyClassNamesForImage", (void *)replaced_objc_copyClassNamesForImage);
     KnightyRegisterDlsym("dlopen", (void *)replaced_dlopen);
 
     if (orig__dyld_register_func_for_add_image) orig__dyld_register_func_for_add_image(KnightyFwdAdd);
