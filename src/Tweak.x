@@ -1,6 +1,7 @@
 #import "Prefs.h"
 #import "Rules.h"
 
+#import <dlfcn.h>
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <mach-o/dyld.h>
@@ -56,6 +57,28 @@ static BOOL KnightyIsProtectedProcess(void) {
         ]];
     });
     return [skip containsObject:bid];
+}
+
+static void KnightyLoadAltList(void) {
+    static const char *paths[] = {
+        "/var/jb/Library/Frameworks/AltList.framework/AltList",
+        "/var/jb/Library/PreferenceBundles/AltList.bundle/AltList",
+        "/Library/Frameworks/AltList.framework/AltList",
+        "/Library/PreferenceBundles/AltList.bundle/AltList",
+        NULL
+    };
+    for (int i = 0; paths[i]; i++) {
+        if (dlopen(paths[i], RTLD_NOW | RTLD_GLOBAL)) return;
+    }
+}
+
+static BOOL KnightyIsSettingsProcess(void) {
+    if (KnightyPathLooksProtected(getprogname())) {
+        const char *name = getprogname();
+        if (name && (strcasestr(name, "Preferences") || strcasestr(name, "Settings"))) return YES;
+    }
+    NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
+    return [bid isEqualToString:@"com.apple.Preferences"];
 }
 
 static int (*orig_sysctl)(int *, u_int, void *, size_t *, void *, size_t) = NULL;
@@ -126,7 +149,10 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 
 %ctor {
     @autoreleasepool {
-        if (KnightyIsProtectedProcess()) return;
+        if (KnightyIsProtectedProcess()) {
+            if (KnightyIsSettingsProcess()) KnightyLoadAltList();
+            return;
+        }
         KnightyPrefsSetAlwaysOff(false);
         KnightyPrefsStart();
         %init(KnightyHooks);

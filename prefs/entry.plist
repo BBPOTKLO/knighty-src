@@ -62,12 +62,6 @@
 		<dict>
 			<key>cell</key>
 			<string>PSLinkListCell</string>
-			<key>bundle</key>
-			<string>AltList</string>
-			<key>isController</key>
-			<true/>
-			<key>overridePrincipalClass</key>
-			<true/>
 			<key>detail</key>
 			<string>ATLApplicationListMultiSelectionController</string>
 			<key>defaults</key>
