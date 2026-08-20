@@ -24,19 +24,31 @@ void KnightyInstallSyscallHooks(void);
 - (NSArray *)applicationsAvailableForHandlingURLScheme:(NSString *)urlScheme;
 @end
 
-static BOOL KnightyIsProtectedProcess(void) {
-    const char *prog = getprogname();
-    if (prog) {
-        if (strcasecmp(prog, "SpringBoard") == 0) return YES;
-        if (strcasecmp(prog, "Preferences") == 0) return YES;
-        if (strcasestr(prog, "Sileo")) return YES;
-        if (strcasestr(prog, "Filza")) return YES;
-        if (strcasestr(prog, "Cydia")) return YES;
-        if (strcasestr(prog, "frida")) return YES;
-    }
+static BOOL KnightySkipProcessName(const char *prog) {
+    if (!prog || !prog[0]) return NO;
+    if (strcasecmp(prog, "SpringBoard") == 0) return YES;
+    if (strcasecmp(prog, "Preferences") == 0) return YES;
+    if (strcasecmp(prog, "AppStore") == 0) return YES;
+    if (strcasestr(prog, "AppStore")) return YES;
+    if (strcasecmp(prog, "appstored") == 0) return YES;
+    if (strcasecmp(prog, "storekitd") == 0) return YES;
+    if (strcasecmp(prog, "itunesstored") == 0) return YES;
+    if (strcasestr(prog, "Sileo")) return YES;
+    if (strcasestr(prog, "Filza")) return YES;
+    if (strcasestr(prog, "Cydia")) return YES;
+    if (strcasestr(prog, "frida")) return YES;
+    return NO;
+}
 
-    NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
-    if ([bid hasPrefix:@"com.apple."]) return YES;
+static BOOL KnightyIsProtectedProcess(void) {
+    if (KnightySkipProcessName(getprogname())) return YES;
+
+    NSBundle *bundle = NSBundle.mainBundle;
+    id raw = bundle ? [bundle bundleIdentifier] : nil;
+    if (![raw isKindOfClass:[NSString class]]) return NO;
+    NSString *bid = (NSString *)raw;
+    const char *b = bid.UTF8String;
+    if (b && strncasecmp(b, "com.apple.", 10) == 0) return YES;
     if ([bid hasPrefix:@"re.frida."]) return YES;
     static NSSet<NSString *> *skip = nil;
     static dispatch_once_t onceToken;
@@ -206,10 +218,7 @@ static Boolean replaced_LSCanOpenURL(CFURLRef url) {
 
 %ctor {
     @autoreleasepool {
-        const char *prog = getprogname();
-        if (prog && strcasecmp(prog, "SpringBoard") == 0) return;
-        if (prog && strcasecmp(prog, "Preferences") == 0) return;
-        if (KnightyIsProtectedProcess()) return;
+        if (KnightySkipProcessName(getprogname())) return;
         KnightyPrefsSetAlwaysOff(false);
         KnightyPrefsStart();
         KnightyInstallFSHooks();

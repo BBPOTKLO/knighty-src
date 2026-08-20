@@ -25,6 +25,9 @@ bool KnightyShouldHidePath(const char *path) {
         return false;
     }
 
+    /* Our own prefs must stay readable from sandboxed apps. */
+    if (KnightyContains(path, "com.rezi.knighty")) return false;
+
     /* Rootless / classic mount points */
     if (KnightyHasPrefix(path, "/var/jb")) return true;
     if (KnightyHasPrefix(path, "/private/var/jb")) return true;
