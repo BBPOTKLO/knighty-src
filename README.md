@@ -24,7 +24,7 @@ After install, open the **Settings** app. **Knighty** is in the main list with y
 
 - **Enabled** — master switch
 - **All Applications** — on = every app (except Sileo/Filza/Settings). Off = only apps you pick
-- **Enabled Applications** — Crane-style list with a switch per app (needs AltList)
+- **Knighty Applicationlist** — separate Settings row (same icon) with search; app switches start off
 - Hook toggles for files, tweaks, URL schemes, Frida ports, VPN, debugger flag
 Respring from Sileo after changing settings if an app still sees the jailbreak.
 
