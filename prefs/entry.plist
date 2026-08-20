@@ -57,7 +57,46 @@
 			<key>label</key>
 			<string>Applications</string>
 			<key>footerText</key>
-			<string>Turn off All Applications, then pick apps from Knighty Applications in the main Settings list (same icon, listed next to Knighty).</string>
+			<string>Turn off All Applications, then pick apps.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkCell</string>
+			<key>bundle</key>
+			<string>AltList</string>
+			<key>bundlePath</key>
+			<string>/var/jb/Library/PreferenceBundles/AltList.bundle</string>
+			<key>isController</key>
+			<true/>
+			<key>overridePrincipalClass</key>
+			<true/>
+			<key>detail</key>
+			<string>ATLApplicationListMultiSelectionController</string>
+			<key>defaults</key>
+			<string>com.rezi.knighty</string>
+			<key>key</key>
+			<string>enabledApplications</string>
+			<key>label</key>
+			<string>Enabled Applications</string>
+			<key>PostNotification</key>
+			<string>com.rezi.knighty/ReloadPrefs</string>
+			<key>defaultApplicationSwitchValue</key>
+			<false/>
+			<key>useSearchBar</key>
+			<true/>
+			<key>hideSearchBarWhileScrolling</key>
+			<false/>
+			<key>showIdentifiersAsSubtitle</key>
+			<true/>
+			<key>includeIdentifiersInSearch</key>
+			<true/>
+			<key>sections</key>
+			<array>
+				<dict>
+					<key>sectionType</key>
+					<string>Visible</string>
+				</dict>
+			</array>
 		</dict>
 		<dict>
 			<key>cell</key>
