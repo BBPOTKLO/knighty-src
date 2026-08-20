@@ -21,7 +21,7 @@
 			<key>label</key>
 			<string>Knighty</string>
 			<key>footerText</key>
-			<string>Jailbreak hide stays injected. Sileo, Filza, and Settings are never hooked. Respring from Sileo after changes if an app still sees the jailbreak.</string>
+			<string>Jailbreak hide stays injected. Sileo, Filza, and Settings are never hooked. Pick apps in Settings → Knighty Applicationlist (same icon). Turn All Applications off first. Respring from Sileo after changes if an app still sees the jailbreak.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -55,17 +55,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Applications</string>
-			<key>footerText</key>
-			<string>Turn All Applications off, then pick apps in Settings → Knighty Applicationlist (same icon). Switches start off. Needs AltList from opa334’s repo.</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSGroupCell</string>
-			<key>label</key>
 			<string>Hooks</string>
-			<key>footerText</key>
-			<string>Hide VPN only lies to apps. Your VPN stays connected.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -127,20 +117,6 @@
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>default</key>
-			<false/>
-			<key>defaults</key>
-			<string>com.rezi.knighty</string>
-			<key>key</key>
-			<string>hideVPN</string>
-			<key>label</key>
-			<string>Hide VPN</string>
-			<key>PostNotification</key>
-			<string>com.rezi.knighty/ReloadPrefs</string>
-		</dict>
-		<dict>
-			<key>cell</key>
-			<string>PSSwitchCell</string>
-			<key>default</key>
 			<true/>
 			<key>defaults</key>
 			<string>com.rezi.knighty</string>
@@ -148,6 +124,28 @@
 			<string>hideDebugger</string>
 			<key>label</key>
 			<string>Hide Debugger Flag</string>
+			<key>PostNotification</key>
+			<string>com.rezi.knighty/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSGroupCell</string>
+			<key>label</key>
+			<string>VPN</string>
+			<key>footerText</key>
+			<string>Hide VPN only lies to apps. Your VPN stays connected.</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<false/>
+			<key>defaults</key>
+			<string>com.rezi.knighty</string>
+			<key>key</key>
+			<string>hideVPN</string>
+			<key>label</key>
+			<string>Hide VPN</string>
 			<key>PostNotification</key>
 			<string>com.rezi.knighty/ReloadPrefs</string>
 		</dict>
