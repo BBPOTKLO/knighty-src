@@ -48,5 +48,6 @@ make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1 ARCHS="arm64 arm64e"
 | Filesystem | `stat`, `lstat`, `access`, `open`, `fopen`, `readlink`, `realpath`, `getattrlist`, `statfs`, `syscall`, `NSFileManager` |
 | URLs | `canOpenURL`, Launch Services Sileo/Filza checks |
 | Dyld | `_dyld_get_image_name`, `dladdr`, `task_info(TASK_DYLD_INFO)` |
+| VM map | `mach_vm_region` / `vm_region` skip jb dylibs and nameless ElleKit trampoline pages |
 | Network | `connect` to localhost `:27042` / `:27043`; VPN hide (`getifaddrs` utun/ipsec, proxy `__SCOPED__`, Network `.other`) |
 | Anti-debug | `sysctl` `P_TRACED` |

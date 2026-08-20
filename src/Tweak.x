@@ -16,6 +16,7 @@
 
 void KnightyInstallFSHooks(void);
 void KnightyInstallDyldHooks(void);
+void KnightyInstallVmHooks(void);
 void KnightyInstallNetHooks(void);
 void KnightyInstallSyscallHooks(void);
 
@@ -250,6 +251,7 @@ static Boolean replaced_LSCanOpenURL(CFURLRef url) {
     if (!KnightyIsActive()) return;
 
     KnightyInstallDyldHooks();
+    KnightyInstallVmHooks();
     KnightyInstallFSHooks();
     KnightyInstallSyscallHooks();
     KnightyInstallNetHooks();
