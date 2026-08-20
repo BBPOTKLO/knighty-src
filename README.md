@@ -44,8 +44,8 @@ make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1 ARCHS="arm64 arm64e"
 
 | Layer | Hooks |
 |-------|--------|
-| Filesystem | `stat`, `lstat`, `access`, `open`, `fopen`, `readlink`, `realpath`, `NSFileManager` |
-| URLs | `canOpenURL` (cydia, sileo, filza, …) |
-| Dyld | `_dyld_get_image_name`, `dladdr` |
-| Network | `connect` to `127.0.0.1:27042` / `27043` |
+| Filesystem | `stat`, `lstat`, `access`, `open`, `fopen`, `readlink`, `realpath`, `getattrlist`, `statfs`, `syscall`, `NSFileManager` |
+| URLs | `canOpenURL`, Launch Services Sileo/Filza checks |
+| Dyld | `_dyld_get_image_name`, `dladdr`, `task_info(TASK_DYLD_INFO)` |
+| Network | `connect` to localhost `:27042` / `:27043` (IPv4, IPv6, IPv4-mapped) |
 | Anti-debug | `sysctl` `P_TRACED` |

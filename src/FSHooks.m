@@ -1,6 +1,7 @@
 #import "Prefs.h"
 #import "Rules.h"
 
+#import <dlfcn.h>
 #import <errno.h>
 #import <fcntl.h>
 #import <stdarg.h>
@@ -8,6 +9,8 @@
 #import <stdio.h>
 #import <string.h>
 #import <substrate.h>
+#import <sys/attr.h>
+#import <sys/mount.h>
 #import <sys/stat.h>
 #import <unistd.h>
 
@@ -141,9 +144,61 @@ static char *replaced_realpath(const char *path, char *resolved) {
     return out;
 }
 
+static int (*orig_getattrlist)(const char *, void *, void *, size_t, unsigned int) = NULL;
+static int (*orig_getattrlistat)(int, const char *, void *, void *, size_t, unsigned int) = NULL;
+static int (*orig_statfs)(const char *, struct statfs *) = NULL;
+static int (*orig_stat64)(const char *, struct stat *) = NULL;
+static int (*orig_lstat64)(const char *, struct stat *) = NULL;
+
+static int replaced_getattrlist(const char *path, void *attrList, void *attrBuf, size_t attrBufSize, unsigned int options) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
+        return -1;
+    }
+    return orig_getattrlist(path, attrList, attrBuf, attrBufSize, options);
+}
+
+static int replaced_getattrlistat(int dirfd, const char *path, void *attrList, void *attrBuf, size_t attrBufSize, unsigned int options) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
+        return -1;
+    }
+    return orig_getattrlistat(dirfd, path, attrList, attrBuf, attrBufSize, options);
+}
+
+static int replaced_statfs(const char *path, struct statfs *buf) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
+        return -1;
+    }
+    return orig_statfs(path, buf);
+}
+
+static int replaced_stat64(const char *path, struct stat *sb) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
+        return -1;
+    }
+    return orig_stat64(path, sb);
+}
+
+static int replaced_lstat64(const char *path, struct stat *sb) {
+    if (KnightyHideFS() && KnightyShouldHidePath(path)) {
+        KnightyMarkMissing();
+        return -1;
+    }
+    return orig_lstat64(path, sb);
+}
+
 void KnightyInstallFSHooks(void) {
-    MSHookFunction((void *)stat, (void *)replaced_stat, (void **)&orig_stat);
-    MSHookFunction((void *)lstat, (void *)replaced_lstat, (void **)&orig_lstat);
+    void *stat_sym = (void *)stat;
+    void *lstat_sym = (void *)lstat;
+    void *stat64_sym = dlsym(RTLD_DEFAULT, "stat64");
+    void *lstat64_sym = dlsym(RTLD_DEFAULT, "lstat64");
+    void *getattrlistat_sym = dlsym(RTLD_DEFAULT, "getattrlistat");
+
+    MSHookFunction(stat_sym, (void *)replaced_stat, (void **)&orig_stat);
+    MSHookFunction(lstat_sym, (void *)replaced_lstat, (void **)&orig_lstat);
     MSHookFunction((void *)fstatat, (void *)replaced_fstatat, (void **)&orig_fstatat);
     MSHookFunction((void *)access, (void *)replaced_access, (void **)&orig_access);
     MSHookFunction((void *)faccessat, (void *)replaced_faccessat, (void **)&orig_faccessat);
@@ -152,4 +207,16 @@ void KnightyInstallFSHooks(void) {
     MSHookFunction((void *)fopen, (void *)replaced_fopen, (void **)&orig_fopen);
     MSHookFunction((void *)readlink, (void *)replaced_readlink, (void **)&orig_readlink);
     MSHookFunction((void *)realpath, (void *)replaced_realpath, (void **)&orig_realpath);
+    MSHookFunction((void *)getattrlist, (void *)replaced_getattrlist, (void **)&orig_getattrlist);
+    MSHookFunction((void *)statfs, (void *)replaced_statfs, (void **)&orig_statfs);
+
+    if (getattrlistat_sym) {
+        MSHookFunction(getattrlistat_sym, (void *)replaced_getattrlistat, (void **)&orig_getattrlistat);
+    }
+    if (stat64_sym && stat64_sym != stat_sym) {
+        MSHookFunction(stat64_sym, (void *)replaced_stat64, (void **)&orig_stat64);
+    }
+    if (lstat64_sym && lstat64_sym != lstat_sym) {
+        MSHookFunction(lstat64_sym, (void *)replaced_lstat64, (void **)&orig_lstat64);
+    }
 }

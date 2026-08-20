@@ -18,6 +18,13 @@ static bool KnightyHasPrefix(const char *s, const char *prefix) {
 bool KnightyShouldHidePath(const char *path) {
     if (!path || !path[0]) return false;
 
+    /* Let Frida load its agent/gadget from the jb root. Dasher found Frida via port 27042, not this file. */
+    if (KnightyContains(path, "frida-agent") ||
+        KnightyContains(path, "frida-gadget") ||
+        KnightyContains(path, "FridaGadget")) {
+        return false;
+    }
+
     /* Rootless / classic mount points */
     if (KnightyHasPrefix(path, "/var/jb")) return true;
     if (KnightyHasPrefix(path, "/private/var/jb")) return true;
@@ -30,6 +37,7 @@ bool KnightyShouldHidePath(const char *path) {
     if (KnightyContains(path, "procursus")) return true;
     if (KnightyContains(path, "TweakInject")) return true;
     if (KnightyContains(path, "systemhook")) return true;
+    if (KnightyContains(path, "basebin")) return true;
     if (KnightyContains(path, ".jbroot")) return true;
 
     /* Package managers / tools */
@@ -46,8 +54,6 @@ bool KnightyShouldHidePath(const char *path) {
     if (KnightyContains(path, "substrate")) return true;
     if (KnightyContains(path, "substitute")) return true;
     if (KnightyContains(path, "ellekit")) return true;
-    if (KnightyContains(path, "frida")) return true;
-    if (KnightyContains(path, "FridaGadget")) return true;
     if (KnightyContains(path, "libhooker")) return true;
     if (KnightyContains(path, "TweakLoader")) return true;
     if (KnightyContains(path, "MobileSubstrate")) return true;
@@ -98,8 +104,6 @@ bool KnightyShouldHideDylibPath(const char *path) {
         "libellekit",
         "systemhook",
         "TweakInject",
-        "frida",
-        "FridaGadget",
         "cycript",
         "substrate",
         "substitute",
@@ -141,15 +145,25 @@ bool KnightyShouldHideBundleId(const char *bundleId) {
 
     static const char *blocked[] = {
         "org.coolstar.sileo",
+        "org.coolstar.Sileo",
+        "org.coolstar.SileoBeta",
+        "org.coolstar.SileoNightly",
         "com.tigisoftware.filza",
+        "com.tigisoftware.Filza",
         "ws.hbang.zebra",
+        "xyz.willy.Zebra",
         "com.saurik.Cydia",
+        "com.opa334.Dopamine",
         NULL
     };
 
     for (int i = 0; blocked[i]; i++) {
         if (strcasecmp(bundleId, blocked[i]) == 0) return true;
     }
+
+    if (KnightyContains(bundleId, "sileo")) return true;
+    if (KnightyContains(bundleId, "filza")) return true;
+    if (KnightyContains(bundleId, "cydia")) return true;
 
     return false;
 }

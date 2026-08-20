@@ -14,13 +14,20 @@
 void KnightyInstallFSHooks(void);
 void KnightyInstallDyldHooks(void);
 void KnightyInstallNetHooks(void);
+void KnightyInstallSyscallHooks(void);
+
+@interface LSApplicationWorkspace : NSObject
++ (instancetype)defaultWorkspace;
+- (BOOL)applicationIsInstalled:(NSString *)bundleIdentifier;
+- (NSArray *)applicationsAvailableForHandlingURLScheme:(NSString *)urlScheme;
+@end
 
 static BOOL KnightyPathLooksProtected(const char *s) {
     if (!s || !s[0]) return NO;
     static const char *needles[] = {
         "Sileo", "sileod", "Zebra", "Cydia", "Filza", "Dopamine",
         "TrollStore", "NewTerm", "installer", "dpkg", "apt-get",
-        "Preferences", "Settings", "SpringBoard", "sshd", NULL
+        "Preferences", "Settings", "SpringBoard", "sshd", "frida", NULL
     };
     for (int i = 0; needles[i]; i++) {
         if (strcasestr(s, needles[i])) return YES;
@@ -40,6 +47,7 @@ static BOOL KnightyIsProtectedProcess(void) {
 
     NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
     if ([bid hasPrefix:@"com.apple."]) return YES;
+    if ([bid hasPrefix:@"re.frida."]) return YES;
     static NSSet<NSString *> *skip = nil;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
@@ -58,6 +66,12 @@ static BOOL KnightyIsProtectedProcess(void) {
         ]];
     });
     return [skip containsObject:bid];
+}
+
+static BOOL KnightyHideURLIfNeeded(NSURL *url) {
+    if (KnightyIsProtectedProcess() || !KnightyHideURL() || !url) return NO;
+    NSString *scheme = url.scheme;
+    return scheme.length && KnightyShouldHideURLScheme(scheme.UTF8String);
 }
 
 static int (*orig_sysctl)(int *, u_int, void *, size_t *, void *, size_t) = NULL;
@@ -96,6 +110,35 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
     return %orig;
 }
 
+- (BOOL)isReadableFileAtPath:(NSString *)path {
+    if (KnightyIsProtectedProcess() || !KnightyHideFS()) return %orig;
+    if (path && KnightyShouldHidePath(path.UTF8String)) return NO;
+    return %orig;
+}
+
+- (BOOL)isWritableFileAtPath:(NSString *)path {
+    if (KnightyIsProtectedProcess() || !KnightyHideFS()) return %orig;
+    if (path && KnightyShouldHidePath(path.UTF8String)) return NO;
+    return %orig;
+}
+
+- (BOOL)isExecutableFileAtPath:(NSString *)path {
+    if (KnightyIsProtectedProcess() || !KnightyHideFS()) return %orig;
+    if (path && KnightyShouldHidePath(path.UTF8String)) return NO;
+    return %orig;
+}
+
+- (NSDictionary *)attributesOfItemAtPath:(NSString *)path error:(NSError **)error {
+    if (KnightyIsProtectedProcess() || !KnightyHideFS()) return %orig;
+    if (path && KnightyShouldHidePath(path.UTF8String)) {
+        if (error) {
+            *error = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileReadNoSuchFileError userInfo:nil];
+        }
+        return nil;
+    }
+    return %orig;
+}
+
 - (NSArray<NSString *> *)contentsOfDirectoryAtPath:(NSString *)path error:(NSError **)error {
     NSArray<NSString *> *items = %orig;
     if (KnightyIsProtectedProcess() || !KnightyHideFS() || !items) return items;
@@ -114,10 +157,31 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 %hook UIApplication
 
 - (BOOL)canOpenURL:(NSURL *)url {
-    if (KnightyIsProtectedProcess() || !KnightyHideURL()) return %orig;
-    NSString *scheme = url.scheme;
-    if (scheme.length && KnightyShouldHideURLScheme(scheme.UTF8String)) {
+    if (KnightyHideURLIfNeeded(url)) return NO;
+    return %orig;
+}
+
+- (BOOL)_canOpenURL:(NSURL *)url publicURLsOnly:(BOOL)publicOnly {
+    if (KnightyHideURLIfNeeded(url)) return NO;
+    return %orig;
+}
+
+%end
+
+%hook LSApplicationWorkspace
+
+- (BOOL)applicationIsInstalled:(NSString *)bundleIdentifier {
+    if (!KnightyIsProtectedProcess() && KnightyHideURL() &&
+        bundleIdentifier.length && KnightyShouldHideBundleId(bundleIdentifier.UTF8String)) {
         return NO;
+    }
+    return %orig;
+}
+
+- (NSArray *)applicationsAvailableForHandlingURLScheme:(NSString *)urlScheme {
+    if (!KnightyIsProtectedProcess() && KnightyHideURL() &&
+        urlScheme.length && KnightyShouldHideURLScheme(urlScheme.UTF8String)) {
+        return @[];
     }
     return %orig;
 }
@@ -135,6 +199,7 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
         KnightyPrefsStart();
         %init(KnightyHooks);
         KnightyInstallFSHooks();
+        KnightyInstallSyscallHooks();
         KnightyInstallDyldHooks();
         KnightyInstallNetHooks();
         MSHookFunction((void *)sysctl, (void *)replaced_sysctl, (void **)&orig_sysctl);
