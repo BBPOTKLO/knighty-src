@@ -43,31 +43,29 @@ static BOOL KnightySkipProcessName(const char *prog) {
 static BOOL KnightyIsProtectedProcess(void) {
     if (KnightySkipProcessName(getprogname())) return YES;
 
-    NSBundle *bundle = NSBundle.mainBundle;
-    id raw = bundle ? [bundle bundleIdentifier] : nil;
-    if (![raw isKindOfClass:[NSString class]]) return NO;
-    NSString *bid = (NSString *)raw;
-    const char *b = bid.UTF8String;
-    if (b && strncasecmp(b, "com.apple.", 10) == 0) return YES;
-    if ([bid hasPrefix:@"re.frida."]) return YES;
-    static NSSet<NSString *> *skip = nil;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        skip = [NSSet setWithArray:@[
-            @"com.apple.springboard",
-            @"com.apple.Preferences",
-            @"org.coolstar.Sileo",
-            @"org.coolstar.sileo",
-            @"org.coolstar.SileoBeta",
-            @"org.coolstar.SileoNightly",
-            @"xyz.willy.Zebra",
-            @"com.opa334.Dopamine",
-            @"com.tigisoftware.Filza",
-            @"com.saurik.Cydia",
-            @"org.coolstar.SafeMode",
-        ]];
-    });
-    return [skip containsObject:bid];
+    char bid[256] = {0};
+    if (!KnightyCopyMainBundleId(bid, sizeof(bid))) return NO;
+    if (strncasecmp(bid, "com.apple.", 10) == 0) return YES;
+    if (strncasecmp(bid, "re.frida.", 9) == 0) return YES;
+
+    static const char *skip[] = {
+        "com.apple.springboard",
+        "com.apple.Preferences",
+        "org.coolstar.Sileo",
+        "org.coolstar.sileo",
+        "org.coolstar.SileoBeta",
+        "org.coolstar.SileoNightly",
+        "xyz.willy.Zebra",
+        "com.opa334.Dopamine",
+        "com.tigisoftware.Filza",
+        "com.saurik.Cydia",
+        "org.coolstar.SafeMode",
+        NULL
+    };
+    for (int i = 0; skip[i]; i++) {
+        if (strcasecmp(bid, skip[i]) == 0) return YES;
+    }
+    return NO;
 }
 
 static BOOL KnightyHideURLIfNeeded(NSURL *url) {
@@ -217,26 +215,23 @@ static Boolean replaced_LSCanOpenURL(CFURLRef url) {
 }
 
 %ctor {
+    /* Banking apps (InstaPay, Ana Vodafone) scan for JB in their own +load.
+       Hide hooks must be live before those initializers run — no dispatch_async. */
     if (KnightySkipProcessName(getprogname())) return;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        @autoreleasepool {
-            static dispatch_once_t onceToken;
-            dispatch_once(&onceToken, ^{
-                if (KnightyIsProtectedProcess()) return;
-                KnightyPrefsSetAlwaysOff(false);
-                KnightyPrefsStart();
-                if (!KnightyIsActive()) return;
-                KnightyInstallFSHooks();
-                KnightyInstallSyscallHooks();
-                KnightyInstallDyldHooks();
-                KnightyInstallNetHooks();
-                KnightyHookUnique("sysctl", (void *)replaced_sysctl, (void **)&orig_sysctl);
-                KnightyHookUnique("_LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
-                KnightyHookUnique("LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
-                KnightyRegisterDlsym("_LSCanOpenURL", (void *)replaced_LSCanOpenURL);
-                KnightyInstallDlsymHook();
-                %init(KnightyHooks);
-            });
-        }
-    });
+    if (KnightyIsProtectedProcess()) return;
+
+    KnightyPrefsSetAlwaysOff(false);
+    KnightyPrefsStart();
+    if (!KnightyIsActive()) return;
+
+    KnightyInstallFSHooks();
+    KnightyInstallSyscallHooks();
+    KnightyInstallDyldHooks();
+    KnightyInstallNetHooks();
+    KnightyHookUnique("sysctl", (void *)replaced_sysctl, (void **)&orig_sysctl);
+    KnightyHookUnique("_LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
+    KnightyHookUnique("LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);
+    KnightyRegisterDlsym("_LSCanOpenURL", (void *)replaced_LSCanOpenURL);
+    KnightyInstallDlsymHook();
+    %init(KnightyHooks);
 }

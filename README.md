@@ -23,7 +23,7 @@ Keep Dopamine **Hide Jailbreak** off.
 After install, open the **Settings** app. **Knighty** is in the main list with your other tweaks (near the bottom).
 
 - **Enabled** — master switch
-- **Knighty Applicationlist** — only these apps get Knighty hooks (same icon). Enable Dasher here.
+- **Knighty Applicationlist** — only these apps get Knighty hooks (same icon). Enable Dasher here. InstaPay and Ana Vodafone are always hidden when Knighty is on.
 - Hook toggles for files, tweaks, URL schemes, Frida ports, VPN, debugger flag
 Respring from Sileo after changing settings if an app still sees the jailbreak.
 

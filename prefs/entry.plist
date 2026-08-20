@@ -21,7 +21,7 @@
 			<key>label</key>
 			<string>Knighty</string>
 			<key>footerText</key>
-			<string>Jailbreak hide stays injected. Sileo, Filza, Settings, and App Store are never hooked. Hooks run only in apps you enable in Settings → Knighty Applicationlist (same icon). Respring after changing the list.</string>
+			<string>Jailbreak hide stays injected. Sileo, Filza, Settings, and App Store are never hooked. Enable apps in Knighty Applicationlist (same icon). InstaPay and Ana Vodafone are always hidden when Knighty is on. Respring after changing the list.</string>
 		</dict>
 		<dict>
 			<key>cell</key>

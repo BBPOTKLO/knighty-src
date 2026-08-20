@@ -5,9 +5,33 @@
 #import <dlfcn.h>
 #import <stdio.h>
 #import <string.h>
+#import <strings.h>
+#import <unistd.h>
 
 static NSDictionary *gPrefs;
 static BOOL gAlwaysOff = YES;
+
+bool KnightyCopyMainBundleId(char *out, unsigned long cap) {
+    if (!out || cap < 2) return false;
+    out[0] = 0;
+    CFBundleRef bundle = CFBundleGetMainBundle();
+    if (!bundle) return false;
+    CFStringRef ident = CFBundleGetIdentifier(bundle);
+    if (!ident) return false;
+    return CFStringGetCString(ident, out, (CFIndex)cap, kCFStringEncodingUTF8);
+}
+
+static BOOL KnightyLooksSensitive(const char *prog, const char *bid) {
+    if (prog && prog[0]) {
+        if (strcasestr(prog, "InstaPay")) return YES;
+        if (strcasestr(prog, "Vodafone")) return YES;
+    }
+    if (bid && bid[0]) {
+        if (strcasestr(bid, "instapay")) return YES;
+        if (strcasestr(bid, "vodafone")) return YES;
+    }
+    return NO;
+}
 
 static NSDictionary *KnightyDictFromPath(const char *path) {
     if (!path || !path[0]) return nil;
@@ -109,12 +133,12 @@ bool KnightyIsActive(void) {
     if (!gPrefs) KnightyPrefsReload();
     if (!KnightyBool(@"enabled", YES)) return false;
 
-    NSBundle *bundle = NSBundle.mainBundle;
-    id raw = bundle ? [bundle bundleIdentifier] : nil;
-    if (![raw isKindOfClass:[NSString class]]) return false;
-    NSString *bid = (NSString *)raw;
-    if (bid.length == 0) return false;
-    return KnightyAppIsSelected(bid) ? true : false;
+    char bid[256] = {0};
+    KnightyCopyMainBundleId(bid, sizeof(bid));
+    const char *prog = getprogname();
+    if (KnightyLooksSensitive(prog, bid)) return true;
+    if (!bid[0]) return false;
+    return KnightyAppIsSelected(@(bid)) ? true : false;
 }
 
 bool KnightyHideFS(void) {

@@ -104,14 +104,18 @@ bool KnightyShouldHideDylibPath(const char *path) {
         "Crane",
         "Ghost",
         "Choicy",
+        "ellekit",
         "libellekit",
         "systemhook",
         "TweakInject",
+        "TweakLoader",
+        "MobileSubstrate",
         "cycript",
         "substrate",
         "substitute",
         "hooker",
         "jailbreak",
+        "libinjector",
         NULL
     };
 
