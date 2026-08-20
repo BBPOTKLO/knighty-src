@@ -1,6 +1,6 @@
 Package: com.rezi.knighty
 Name: Knighty
-Version: 1.1.10
+Version: 1.1.11
 Architecture: iphoneos-arm64
 Description: Jailbreak detection bypass for iOS 18 rootless (Dopamine 3). Hides filesystem, dyld, URL schemes, and port scans while tweaks stay injected.
 Maintainer: Rezi
