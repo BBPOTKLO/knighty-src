@@ -104,5 +104,5 @@ bool KnightyHideDebug(void) {
 }
 
 bool KnightyHideVPN(void) {
-    return KnightyIsActive() && KnightyBool(@"hideVPN", YES);
+    return KnightyIsActive() && KnightyBool(@"hideVPN", NO);
 }

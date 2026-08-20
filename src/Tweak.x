@@ -5,7 +5,9 @@
 #import <CoreFoundation/CoreFoundation.h>
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#import <dlfcn.h>
 #import <mach-o/dyld.h>
+#import <objc/runtime.h>
 #import <strings.h>
 #import <substrate.h>
 #import <sys/proc.h>
@@ -204,10 +206,52 @@ static Boolean replaced_LSCanOpenURL(CFURLRef url) {
     return orig_LSCanOpenURL ? orig_LSCanOpenURL(url) : 0;
 }
 
+static void KnightyPreloadAltList(void) {
+    if (objc_getClass("ATLApplicationListMultiSelectionController")) return;
+
+    NSMutableArray<NSString *> *candidates = [NSMutableArray array];
+    NSArray<NSString *> *rel = @[
+        @"Library/Frameworks/AltList.framework/AltList",
+        @"Library/PreferenceBundles/AltList.bundle/AltList",
+    ];
+    NSArray<NSString *> *roots = @[
+        @"/var/jb",
+        @"",
+    ];
+    for (NSString *root in roots) {
+        for (NSString *r in rel) {
+            NSString *path = root.length ? [root stringByAppendingPathComponent:r] : [@"/" stringByAppendingString:r];
+            [candidates addObject:path];
+        }
+    }
+
+    Dl_info info = {0};
+    if (dladdr((const void *)KnightyPreloadAltList, &info) && info.dli_fname) {
+        NSString *dylib = @(info.dli_fname);
+        NSString *procursus = dylib.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
+        for (NSString *r in rel) {
+            [candidates addObject:[procursus stringByAppendingPathComponent:r]];
+        }
+    }
+
+    for (NSString *path in candidates) {
+        if (dlopen(path.fileSystemRepresentation, RTLD_NOW | RTLD_GLOBAL)) return;
+    }
+}
+
 %ctor {
     @autoreleasepool {
         const char *prog = getprogname();
         if (prog && strcasecmp(prog, "SpringBoard") == 0) return;
+
+        NSString *bid = NSBundle.mainBundle.bundleIdentifier ?: @"";
+        BOOL isPreferences = (prog && strcasecmp(prog, "Preferences") == 0) ||
+                             [bid isEqualToString:@"com.apple.Preferences"];
+        if (isPreferences) {
+            KnightyPreloadAltList();
+            return;
+        }
+
         if (KnightyIsProtectedProcess()) return;
         KnightyPrefsSetAlwaysOff(false);
         KnightyPrefsStart();

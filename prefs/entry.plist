@@ -57,13 +57,15 @@
 			<key>label</key>
 			<string>Applications</string>
 			<key>footerText</key>
-			<string>All Applications is a switch. Tap Enabled Applications for the app list (needs AltList). Turn All Applications off first if you only want picked apps.</string>
+			<string>Turn All Applications off, then pick apps here. Needs AltList from opa334’s repo. If this page is empty, open Knighty Applications in the main Settings list.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSLinkListCell</string>
 			<key>detail</key>
 			<string>ATLApplicationListMultiSelectionController</string>
+			<key>isController</key>
+			<true/>
 			<key>defaults</key>
 			<string>com.rezi.knighty</string>
 			<key>key</key>
@@ -82,11 +84,17 @@
 			<true/>
 			<key>includeIdentifiersInSearch</key>
 			<true/>
+			<key>alphabeticIndexingEnabled</key>
+			<true/>
 			<key>sections</key>
 			<array>
 				<dict>
 					<key>sectionType</key>
-					<string>Visible</string>
+					<string>User</string>
+				</dict>
+				<dict>
+					<key>sectionType</key>
+					<string>System</string>
 				</dict>
 			</array>
 		</dict>
@@ -158,7 +166,7 @@
 			<key>cell</key>
 			<string>PSSwitchCell</string>
 			<key>default</key>
-			<true/>
+			<false/>
 			<key>defaults</key>
 			<string>com.rezi.knighty</string>
 			<key>key</key>
