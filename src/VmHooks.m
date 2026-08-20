@@ -2,20 +2,22 @@
 #import "Prefs.h"
 #import "Rules.h"
 
-#if __has_include(<libproc.h>)
-#import <libproc.h>
-#else
-int proc_regionfilename(int pid, uint64_t address, void *buffer, uint32_t buffersize);
-int proc_pidinfo(int pid, int flavor, uint64_t arg, void *buffer, int buffersize);
-#endif
-#import <mach/mach.h>
-#import <mach/mach_vm.h>
-#import <mach/vm_map.h>
-#import <mach/vm_region.h>
 #import <stdbool.h>
 #import <stdint.h>
 #import <string.h>
 #import <unistd.h>
+#import <mach/mach.h>
+#import <mach/vm_map.h>
+#import <mach/vm_region.h>
+#import <mach/vm_types.h>
+
+/* iOS SDK marks mach_vm.h unsupported; the symbols still exist in libsystem_kernel. */
+kern_return_t mach_vm_region(vm_map_t target, mach_vm_address_t *address, mach_vm_size_t *size, vm_region_flavor_t flavor, vm_region_info_t info, mach_msg_type_number_t *infoCnt, mach_port_t *object_name);
+kern_return_t mach_vm_region_recurse(vm_map_t target, mach_vm_address_t *address, mach_vm_size_t *size, natural_t *nesting_depth, vm_region_recurse_info_t info, mach_msg_type_number_t *infoCnt);
+kern_return_t mach_vm_read(vm_map_t target, mach_vm_address_t address, mach_vm_size_t size, vm_offset_t *data, mach_msg_type_number_t *dataCnt);
+kern_return_t mach_vm_read_overwrite(vm_map_t target, mach_vm_address_t address, mach_vm_size_t size, mach_vm_address_t data, mach_vm_size_t *outsize);
+int proc_regionfilename(int pid, uint64_t address, void *buffer, uint32_t buffersize);
+int proc_pidinfo(int pid, int flavor, uint64_t arg, void *buffer, int buffersize);
 
 #ifndef PROC_PIDREGIONPATHINFO
 #define PROC_PIDREGIONPATHINFO 8
