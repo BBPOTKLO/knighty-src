@@ -95,6 +95,8 @@
 			<string>PSGroupCell</string>
 			<key>label</key>
 			<string>Hooks</string>
+			<key>footerText</key>
+			<string>Hide VPN only lies to apps. Your VPN stays connected.</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -149,6 +151,20 @@
 			<string>hideFridaPorts</string>
 			<key>label</key>
 			<string>Hide Frida Port Scans</string>
+			<key>PostNotification</key>
+			<string>com.rezi.knighty/ReloadPrefs</string>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSSwitchCell</string>
+			<key>default</key>
+			<true/>
+			<key>defaults</key>
+			<string>com.rezi.knighty</string>
+			<key>key</key>
+			<string>hideVPN</string>
+			<key>label</key>
+			<string>Hide VPN</string>
 			<key>PostNotification</key>
 			<string>com.rezi.knighty/ReloadPrefs</string>
 		</dict>

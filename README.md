@@ -25,7 +25,7 @@ After install, open the **Settings** app. **Knighty** is in the main list with y
 - **Enabled** — master switch
 - **All Applications** — on = every app (except Sileo/Filza/Settings). Off = only apps you pick
 - **Enabled Applications** — Crane-style list with a switch per app
-- Hook toggles for files, tweaks, URL schemes, Frida ports, debugger flag
+- Hook toggles for files, tweaks, URL schemes, Frida ports, VPN, debugger flag
 Respring from Sileo after changing settings if an app still sees the jailbreak.
 
 ## Choicy
@@ -47,5 +47,5 @@ make package THEOS_PACKAGE_SCHEME=rootless FINALPACKAGE=1 ARCHS="arm64 arm64e"
 | Filesystem | `stat`, `lstat`, `access`, `open`, `fopen`, `readlink`, `realpath`, `getattrlist`, `statfs`, `syscall`, `NSFileManager` |
 | URLs | `canOpenURL`, Launch Services Sileo/Filza checks |
 | Dyld | `_dyld_get_image_name`, `dladdr`, `task_info(TASK_DYLD_INFO)` |
-| Network | `connect` to localhost `:27042` / `:27043` (IPv4, IPv6, IPv4-mapped) |
+| Network | `connect` to localhost `:27042` / `:27043`; VPN hide (`getifaddrs` utun/ipsec, proxy `__SCOPED__`, Network `.other`) |
 | Anti-debug | `sysctl` `P_TRACED` |

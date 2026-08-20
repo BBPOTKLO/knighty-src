@@ -12,7 +12,7 @@ TWEAK_NAME = Knighty
 
 Knighty_FILES = src/Tweak.x src/Rules.m src/FSHooks.m src/DyldHooks.m src/NetHooks.m src/SyscallHooks.m src/HookUtil.m src/Prefs.m
 Knighty_CFLAGS = -fobjc-arc -Wno-unused-function
-Knighty_FRAMEWORKS = UIKit Foundation
+Knighty_FRAMEWORKS = UIKit Foundation Network CFNetwork SystemConfiguration
 
 include $(THEOS_MAKE_PATH)/tweak.mk
 

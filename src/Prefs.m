@@ -102,3 +102,7 @@ bool KnightyHidePorts(void) {
 bool KnightyHideDebug(void) {
     return KnightyIsActive() && KnightyBool(@"hideDebugger", YES);
 }
+
+bool KnightyHideVPN(void) {
+    return KnightyIsActive() && KnightyBool(@"hideVPN", YES);
+}

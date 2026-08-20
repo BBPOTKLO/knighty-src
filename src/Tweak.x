@@ -158,6 +158,15 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
 
 %end
 
+%hook NEVPNConnection
+
+- (NSInteger)status {
+    if (!KnightyIsProtectedProcess() && KnightyHideVPN()) return 1;
+    return %orig;
+}
+
+%end
+
 %hook LSApplicationWorkspace
 
 - (BOOL)applicationIsInstalled:(NSString *)bundleIdentifier {

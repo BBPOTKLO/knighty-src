@@ -16,6 +16,7 @@ bool KnightyHideDyld(void);
 bool KnightyHideURL(void);
 bool KnightyHidePorts(void);
 bool KnightyHideDebug(void);
+bool KnightyHideVPN(void);
 
 #ifdef __cplusplus
 }
