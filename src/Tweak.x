@@ -6,6 +6,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <mach-o/dyld.h>
+#import <stdint.h>
 #import <strings.h>
 #import <substrate.h>
 #import <sys/proc.h>
@@ -27,7 +28,11 @@ void KnightyInstallSyscallHooks(void);
 static BOOL KnightySkipProcessName(const char *prog) {
     if (!prog || !prog[0]) return NO;
     if (strcasecmp(prog, "SpringBoard") == 0) return YES;
+    if (strcasecmp(prog, "SplashBoard") == 0) return YES;
+    if (strcasecmp(prog, "PreBoard") == 0) return YES;
+    if (strcasecmp(prog, "backboardd") == 0) return YES;
     if (strcasecmp(prog, "Preferences") == 0) return YES;
+    if (strcasestr(prog, "Choicy")) return YES;
     if (strcasecmp(prog, "AppStore") == 0) return YES;
     if (strcasestr(prog, "AppStore")) return YES;
     if (strcasecmp(prog, "appstored") == 0) return YES;
@@ -37,6 +42,24 @@ static BOOL KnightySkipProcessName(const char *prog) {
     if (strcasestr(prog, "Filza")) return YES;
     if (strcasestr(prog, "Cydia")) return YES;
     if (strcasestr(prog, "frida")) return YES;
+    return NO;
+}
+
+/* Choicy loads tweaks in SpringBoard / SplashBoard. Never hook those binaries. */
+static BOOL KnightySkipSystemBinary(void) {
+    char path[1024];
+    uint32_t sz = sizeof(path);
+    if (_NSGetExecutablePath(path, &sz) != 0) return NO;
+    if (strstr(path, "/SpringBoard.app/")) return YES;
+    if (strstr(path, "/SplashBoard.app/")) return YES;
+    if (strstr(path, "/PreBoard.app/")) return YES;
+    if (strstr(path, "/Preferences.app/")) return YES;
+    if (strstr(path, "/System/Library/")) return YES;
+    if (strstr(path, "/usr/libexec/")) return YES;
+    if (strstr(path, "/usr/sbin/")) return YES;
+    if (strstr(path, "/private/preboot/Cryptexes/")) return YES;
+    if (strcasestr(path, "Choicy")) return YES;
+    if (strcasestr(path, "Dopamine")) return YES;
     return NO;
 }
 
@@ -216,7 +239,9 @@ static Boolean replaced_LSCanOpenURL(CFURLRef url) {
 
 %ctor {
     /* Banking apps (InstaPay, Ana Vodafone) scan for JB in their own +load.
-       Hide hooks must be live before those initializers run — no dispatch_async. */
+       Hide hooks must be live before those initializers run — no dispatch_async.
+       Never install in SpringBoard / system UI: Choicy and the boot UI hang if we do. */
+    if (KnightySkipSystemBinary()) return;
     if (KnightySkipProcessName(getprogname())) return;
     if (KnightyIsProtectedProcess()) return;
 

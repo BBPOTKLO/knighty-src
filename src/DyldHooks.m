@@ -24,7 +24,6 @@ static void (*orig__dyld_register_func_for_add_image)(void (*)(const struct mach
 static void (*orig__dyld_register_func_for_remove_image)(void (*)(const struct mach_header *, intptr_t)) = NULL;
 static const char *(*orig_dyld_image_path_containing_address)(const void *) = NULL;
 static const struct dyld_all_image_infos *(*orig__dyld_get_all_image_infos)(void) = NULL;
-static void *(*orig_dlopen)(const char *, int) = NULL;
 
 #define kKnightyMaxAddCbs 16
 #define kKnightyMaxFakeImages 512
@@ -174,13 +173,6 @@ static void KnightyStripDyldEnv(void) {
     env[w] = NULL;
 }
 
-static void *replaced_dlopen(const char *path, int mode) {
-    if (path && KnightyHideDyld() && (KnightyShouldHidePath(path) || KnightyShouldHideDylibPath(path))) {
-        return NULL;
-    }
-    return orig_dlopen ? orig_dlopen(path, mode) : NULL;
-}
-
 static bool KnightyHeaderIsHidden(const struct mach_header *mh) {
     if (!mh || !KnightyHideDyld() || !orig__dyld_get_image_header || !orig__dyld_get_image_name) return false;
     uint32_t n = orig__dyld_image_count ? orig__dyld_image_count() : 0;
@@ -240,7 +232,6 @@ void KnightyInstallDyldHooks(void) {
     KnightyHookUnique("_dyld_register_func_for_add_image", (void *)replaced__dyld_register_func_for_add_image, (void **)&orig__dyld_register_func_for_add_image);
     KnightyHookUnique("_dyld_register_func_for_remove_image", (void *)replaced__dyld_register_func_for_remove_image, (void **)&orig__dyld_register_func_for_remove_image);
     KnightyHookUnique("_dyld_get_all_image_infos", (void *)replaced__dyld_get_all_image_infos, (void **)&orig__dyld_get_all_image_infos);
-    KnightyHookUnique("dlopen", (void *)replaced_dlopen, (void **)&orig_dlopen);
 
     KnightyRegisterDlsym("_dyld_image_count", (void *)replaced__dyld_image_count);
     KnightyRegisterDlsym("_dyld_get_image_name", (void *)replaced__dyld_get_image_name);
@@ -252,7 +243,6 @@ void KnightyInstallDyldHooks(void) {
     KnightyRegisterDlsym("_dyld_register_func_for_add_image", (void *)replaced__dyld_register_func_for_add_image);
     KnightyRegisterDlsym("_dyld_register_func_for_remove_image", (void *)replaced__dyld_register_func_for_remove_image);
     KnightyRegisterDlsym("_dyld_get_all_image_infos", (void *)replaced__dyld_get_all_image_infos);
-    KnightyRegisterDlsym("dlopen", (void *)replaced_dlopen);
 
     if (orig__dyld_register_func_for_add_image) orig__dyld_register_func_for_add_image(KnightyFwdAdd);
     if (orig__dyld_register_func_for_remove_image) orig__dyld_register_func_for_remove_image(KnightyFwdRem);

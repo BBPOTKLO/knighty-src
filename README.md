@@ -29,7 +29,9 @@ Respring from Sileo after changing settings if an app still sees the jailbreak.
 
 ## Choicy
 
-For apps that still detect you: inject **only Knighty** for that app. Disable Crane, Ghost, and other UI tweaks there.
+Choicy can sit next to Knighty. Install **Knighty 1.1.28+** first, then Choicy, then userspace reboot.
+
+In Choicy, for InstaPay / Ana Vodafone: leave **Knighty** on, turn **Crane** and **Ghost** off. Do not disable tweak injection for SpringBoard.
 
 ## Build locally
 
