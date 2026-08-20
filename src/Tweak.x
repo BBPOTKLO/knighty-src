@@ -224,9 +224,9 @@ static Boolean replaced_LSCanOpenURL(CFURLRef url) {
     KnightyPrefsStart();
     if (!KnightyIsActive()) return;
 
+    KnightyInstallDyldHooks();
     KnightyInstallFSHooks();
     KnightyInstallSyscallHooks();
-    KnightyInstallDyldHooks();
     KnightyInstallNetHooks();
     KnightyHookUnique("sysctl", (void *)replaced_sysctl, (void **)&orig_sysctl);
     KnightyHookUnique("_LSCanOpenURL", (void *)replaced_LSCanOpenURL, (void **)&orig_LSCanOpenURL);

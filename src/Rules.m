@@ -116,6 +116,9 @@ bool KnightyShouldHideDylibPath(const char *path) {
         "hooker",
         "jailbreak",
         "libinjector",
+        "libsandy",
+        "libroot",
+        "basebin",
         NULL
     };
 
