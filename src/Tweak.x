@@ -99,13 +99,16 @@ static BOOL KnightyHideURLIfNeeded(NSURL *url) {
 }
 
 static int (*orig_sysctl)(int *, u_int, void *, size_t *, void *, size_t) = NULL;
+static _Thread_local int gInSysctl;
 
 static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp, void *newp, size_t newlen) {
-    int rc = orig_sysctl(name, namelen, oldp, oldlenp, newp, newlen);
+    if (gInSysctl) {
+        return orig_sysctl ? orig_sysctl(name, namelen, oldp, oldlenp, newp, newlen) : -1;
+    }
+    gInSysctl = 1;
+    int rc = orig_sysctl ? orig_sysctl(name, namelen, oldp, oldlenp, newp, newlen) : -1;
 
-    if (!KnightyHideDebug()) return rc;
-
-    if (rc == 0 && oldp && oldlenp && *oldlenp >= sizeof(struct kinfo_proc)) {
+    if (rc == 0 && KnightyHideDebug() && oldp && oldlenp && *oldlenp >= sizeof(struct kinfo_proc)) {
         if (namelen >= 4 &&
             name[0] == CTL_KERN &&
             name[1] == KERN_PROC &&
@@ -115,6 +118,7 @@ static int replaced_sysctl(int *name, u_int namelen, void *oldp, size_t *oldlenp
         }
     }
 
+    gInSysctl = 0;
     return rc;
 }
 

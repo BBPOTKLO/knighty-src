@@ -104,8 +104,52 @@ static BOOL KnightyAppIsSelected(NSString *bid) {
     return NO;
 }
 
+static BOOL gActive;
+static BOOL gHideFS;
+static BOOL gHideDyld;
+static BOOL gHideURL;
+static BOOL gHidePorts;
+static BOOL gHideDebug;
+static BOOL gHideVPN;
+
+static void KnightyPrefsRecompute(void);
+
+void KnightyPrefsSetAlwaysOff(bool off) {
+    gAlwaysOff = off ? YES : NO;
+    KnightyPrefsRecompute();
+}
+
+static void KnightyPrefsRecompute(void) {
+    gActive = NO;
+    gHideFS = NO;
+    gHideDyld = NO;
+    gHideURL = NO;
+    gHidePorts = NO;
+    gHideDebug = NO;
+    gHideVPN = NO;
+    if (gAlwaysOff) return;
+    if (!gPrefs) return;
+    if (!KnightyBool(@"enabled", YES)) return;
+
+    char bid[256] = {0};
+    KnightyCopyMainBundleId(bid, sizeof(bid));
+    const char *prog = getprogname();
+    if (!KnightyLooksSensitive(prog, bid)) {
+        if (!bid[0]) return;
+        if (!KnightyAppIsSelected(@(bid))) return;
+    }
+    gActive = YES;
+    gHideFS = KnightyBool(@"hideFilesystem", YES);
+    gHideDyld = KnightyBool(@"hideDyld", YES);
+    gHideURL = KnightyBool(@"hideURLSchemes", YES);
+    gHidePorts = KnightyBool(@"hideFridaPorts", YES);
+    gHideDebug = KnightyBool(@"hideDebugger", YES);
+    gHideVPN = KnightyBool(@"hideVPN", NO);
+}
+
 void KnightyPrefsReload(void) {
     gPrefs = KnightyReadPlist() ?: @{};
+    KnightyPrefsRecompute();
 }
 
 static void KnightyPrefsNotify(CFNotificationCenterRef center, void *observer, CFStringRef name, const void *object, CFDictionaryRef userInfo) {
@@ -124,43 +168,30 @@ void KnightyPrefsStart(void) {
     );
 }
 
-void KnightyPrefsSetAlwaysOff(bool off) {
-    gAlwaysOff = off ? YES : NO;
-}
-
 bool KnightyIsActive(void) {
-    if (gAlwaysOff) return false;
-    if (!gPrefs) KnightyPrefsReload();
-    if (!KnightyBool(@"enabled", YES)) return false;
-
-    char bid[256] = {0};
-    KnightyCopyMainBundleId(bid, sizeof(bid));
-    const char *prog = getprogname();
-    if (KnightyLooksSensitive(prog, bid)) return true;
-    if (!bid[0]) return false;
-    return KnightyAppIsSelected(@(bid)) ? true : false;
+    return gActive;
 }
 
 bool KnightyHideFS(void) {
-    return KnightyIsActive() && KnightyBool(@"hideFilesystem", YES);
+    return gHideFS;
 }
 
 bool KnightyHideDyld(void) {
-    return KnightyIsActive() && KnightyBool(@"hideDyld", YES);
+    return gHideDyld;
 }
 
 bool KnightyHideURL(void) {
-    return KnightyIsActive() && KnightyBool(@"hideURLSchemes", YES);
+    return gHideURL;
 }
 
 bool KnightyHidePorts(void) {
-    return KnightyIsActive() && KnightyBool(@"hideFridaPorts", YES);
+    return gHidePorts;
 }
 
 bool KnightyHideDebug(void) {
-    return KnightyIsActive() && KnightyBool(@"hideDebugger", YES);
+    return gHideDebug;
 }
 
 bool KnightyHideVPN(void) {
-    return KnightyIsActive() && KnightyBool(@"hideVPN", NO);
+    return gHideVPN;
 }
