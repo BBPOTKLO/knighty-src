@@ -2,7 +2,7 @@
 
 Jailbreak detection bypass for **Dopamine 3 / iOS 18**. Injects like a normal tweak and hooks detection APIs — it does **not** disable injection like Dopamine Hide Jailbreak.
 
-Source is in the private `knighty-src` repo. Public GitHub + Sileo only get binaries.
+Source is public: this repo and https://github.com/BBPOTKLO/knighty.
 
 ## Install with Sileo
 

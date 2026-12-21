@@ -50,7 +50,7 @@ jobs:
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git config --global user.name "github-actions[bot]"
           git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/BBPOTKLO/knighty.git" /tmp/knighty-repo
-          find /tmp/knighty-repo -mindepth 1 -maxdepth 1 ! -name '.git' -exec rm -rf {} +
+          # Overlay Sileo binaries only. Do not delete source already on the public repo.
           cp -a sileo-repo/. /tmp/knighty-repo/
           touch /tmp/knighty-repo/.nojekyll
           cd /tmp/knighty-repo

@@ -2,7 +2,7 @@
 
 **First jailbreak hider for iOS 18 / Dopamine 3.** Hides the jailbreak from apps without killing tweak injection (unlike Dopamine Hide Jailbreak).
 
-Compiled packages only. Source is not published.
+Full source is in this repo (`src/`, `prefs/`, `Makefile`). Sileo still installs from the `.deb` packages here.
 
 ## Install with Sileo
 
